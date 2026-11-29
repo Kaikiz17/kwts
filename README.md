@@ -4,6 +4,10 @@
 
 Built for Fly.io **Hacksgiving 2026** (gunning for the Weird Uncle Award).
 
+> "93% chance of an in-flight emergency mid-sermon. NO-GO. Toilet first, then praise." — KWTS, deciding whether I can go to church
+
+**Runs on a [Fly.io Sprite](https://sprites.dev)** as a persistent service. **Ollama Cloud is the brain**, reached through the **Sprites Ollama connector** (the Sprites gateway holds the API key, so the Sprite never sees it).
+
 KWTS is not a chatbot. It's Mission Control for your gut:
 
 - **Gut telemetry** — log drops (time + Bristol Stool Scale 1-7) and intake (coffee, meals, spicy food, water). Stored in SQLite on the Sprite's persistent disk.
