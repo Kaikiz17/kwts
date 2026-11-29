@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KWTS · Know When To Shit</title>
+<style>
+:root{--bg:#0b0f14;--card:#141b24;--line:#223041;--txt:#e8eef5;--dim:#8aa0b6;--acc:#c68a3c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{margin:0;font-size:20px;letter-spacing:1px}h1 small{color:var(--dim);font-size:12px;display:block;letter-spacing:0}
+.pill{font-size:11px;padding:3px 8px;border:1px solid var(--line);border-radius:99px;color:var(--dim)}
+main{max-width:980px;margin:0 auto;padding:14px;display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:860px){main{grid-template-columns:1.1fr .9fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h2{margin:0 0 10px;font-size:13px;color:var(--dim);text-transform:uppercase;letter-spacing:2px}
+#defcon{border-radius:12px;padding:16px;text-align:center;font-weight:800;font-size:20px;color:#111;transition:.3s}
+.big{font-size:44px;font-weight:800;line-height:1}.row{display:flex;gap:10px;flex-wrap:wrap}
+.stat{flex:1;min-width:120px;background:#0f151d;border:1px solid var(--line);border-radius:10px;padding:10px}
+.stat b{display:block;font-size:22px}.stat span{color:var(--dim);font-size:12px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:10px}
+.bar{flex:1;background:linear-gradient(#c68a3c,#6b4a1f);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.bar i{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--dim);font-style:normal;white-space:nowrap}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:16px 10px;font-size:16px;cursor:pointer;color:#111;background:#e8eef5}
+button:active{transform:scale(.97)}.b-go{background:#c68a3c}.b-cof{background:#a77b5a}.b-eat{background:#7ac943}.b-spc{background:#ff5a3c}
+.b-wat{background:#5ab4ff}.b-out{background:#ffc400}.b-panic{grid-column:1/-1;background:#ff2d2d;color:#fff;font-size:20px;letter-spacing:2px}
+#bristol{display:none;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}#bristol button{padding:10px 0;font-size:13px}
+#chatlog{height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
+.m{padding:9px 12px;border-radius:12px;max-width:92%;white-space:pre-wrap}.u{align-self:flex-end;background:#2a3a4f}.a{align-self:flex-start;background:#1d2a1d;border:1px solid #2f4a2f}
+.t{align-self:flex-start;font-size:11px;color:var(--dim);background:transparent;border:1px dashed var(--line)}
+form{display:flex;gap:8px;margin-top:10px}input{flex:1;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0f151d;color:var(--txt)}
+form button{padding:12px 16px;background:var(--acc)}
+ul{margin:0;padding-left:18px}li{margin:3px 0}.dim{color:var(--dim);font-size:12px}
+#panic{display:none;position:fixed;inset:0;background:rgba(120,0,0,.96);color:#fff;padding:24px;z-index:9;overflow:auto}
+#panic h2{font-size:30px;margin:0 0 12px}#panic a{color:#ffd}
+</style></head><body>
+<header><h1>💩 KWTS MISSION CONTROL<small>Know When To Shit · bowel meteorology since tonight</small></h1>
+<div class="row"><span class="pill" id="brain">brain: …</span><span class="pill" id="clock"></span></div></header>
+<main>
+<section class="card" style="grid-column:1/-1">
+  <div id="defcon">ACQUIRING TELEMETRY…</div>
+  <div class="row" style="margin-top:12px">
+    <div class="stat"><span>Next hour</span><b id="p1">–</b></div>
+    <div class="stat"><span>Within 3h</span><b id="p3">–</b></div>
+    <div class="stat"><span>Peak landfall</span><b id="land">–</b></div><div class="stat"><span>50/50 ETA</span><b id="med">–</b></div>
+    <div class="stat"><span>Expected front</span><b id="bf">–</b></div>
+    <div class="stat"><span>Since last drop</span><b id="since">–</b></div>
+  </div>
+  <div class="bars" id="bars"></div><div style="height:18px"></div>
+  <div class="dim" id="trig"></div>
+</section>
+<section class="card"><h2>Controls</h2>
+  <div class="btns">
+    <button class="b-go" onclick="toggleBristol()">🚽 I just went</button>
+    <button class="b-cof" onclick="intake('coffee','coffee')">☕ Coffee</button>
+    <button class="b-eat" onclick="ate()">🍛 Ate something</button>
+    <button class="b-spc" onclick="intake('spicy','pepper soup / spicy')">🌶️ Spicy</button>
+    <button class="b-wat" onclick="intake('water','water')">💧 Water</button>
+    <button class="b-out" onclick="leaving()">🚪 Leaving house</button>
+    <button class="b-panic" onclick="panic()">🆘 EMERGENCY · NEED TOILET NOW</button>
+  </div>
+  <div id="bristol"></div>
+  <p class="dim" style="margin-top:12px">Demo tools: <a href="#" onclick="post('/api/seed',{}).then(refresh);return false" style="color:var(--acc)">reseed history</a> ·
+  <a href="#" onclick="tick();return false" style="color:var(--acc)">force agent tick</a> ·
+  <a href="#" onclick="post('/api/test-push',{}).then(r=>say('t','push: '+JSON.stringify(r)));return false" style="color:var(--acc)">test push</a></p>
+</section>
+<section class="card"><h2>Talk to Mission Control</h2>
+  <div id="chatlog"><div class="m a">Mission Control online. Tell me what you ate, when you went, or when you're leaving. I will do the math your colon refuses to.</div></div>
+  <form onsubmit="send(event)"><input id="msg" placeholder="e.g. had 2 coffees and leaving for church in 3 hours" autocomplete="off"><button>Send</button></form>
+</section>
+<section class="card"><h2>Trophy cabinet</h2><div id="ach"></div></section>
+<section class="card"><h2>Mission log</h2><div id="alerts" class="dim"></div><h2 style="margin-top:12px">Recent drops</h2><div id="hist" class="dim"></div></section>
+</main>
+<div id="panic"></div>
+<script>
+const KEYQ=new URLSearchParams(location.search).get('key'); if(KEYQ) localStorage.kwtsKey=KEYQ;
+const H=()=>({'Content-Type':'application/json','X-KWTS-Key':localStorage.kwtsKey||''});
+const get=u=>fetch(u,{headers:H()}).then(r=>r.json());
+const post=(u,b)=>fetch(u,{method:'POST',headers:H(),body:JSON.stringify(b||{})}).then(r=>r.json());
+const pct=x=>Math.round(x*100)+'%';
+const BN=['','Rabbit Pellets','Lumpy Log','Cracked Sausage','Golden Snake','Soft Nuggets','Mudslide','Liquid Apocalypse'];
+function say(c,t){const d=document.createElement('div');d.className='m '+c;d.textContent=t;const l=document.getElementById('chatlog');l.appendChild(d);l.scrollTop=1e9}
+async function refresh(){
+  const s=await get('/api/status'); if(s.error){say('a',s.error);return}
+  const f=s.forecast, d=document.getElementById('defcon');
+  d.textContent=f.threat_level.label; d.style.background=f.threat_level.color;
+  p1.textContent=pct(f.p_next_1h); p3.textContent=pct(f.p_next_3h); land.textContent=f.landfall_most_likely; med.textContent=f.median_eta;
+  bf.textContent='Bristol '+f.expected_bristol; since.textContent=f.hours_since_last==null?'never':f.hours_since_last+'h';
+  const mx=Math.max(...f.hourly.map(h=>h.p),.01);
+  bars.innerHTML=f.hourly.map(h=>`<div class="bar" title="${pct(h.p)}" style="height:${Math.max(2,h.p/mx*100)}%"><i>${h.hour}</i></div>`).join('');
+  trig.textContent=f.active_triggers.length?'Active systems: '+f.active_triggers.map(t=>`${t.kind} (${t.what||''}) peaks ${t.reflex_peak}`).join(' · '):'No active weather systems. Avg interval '+f.avg_interval_h+'h.';
+  brain.textContent='brain: '+s.brain.backend+' · '+s.brain.model;
+  ach.innerHTML=`<p>🔥 Daily streak: <b>${s.achievements.current_daily_streak}</b></p><ul>`+s.achievements.unlocked.map(a=>`<li>🏆 <b>${a.name}</b> <span class="dim">${a.desc}</span></li>`).join('')+s.achievements.locked.map(a=>`<li class="dim">🔒 ${a.name}</li>`).join('')+'</ul>';
+  alerts.innerHTML=s.alerts.length?s.alerts.map(a=>`<p>📡 <b>${a.kind}</b> ${a.ts.slice(11,16)} - ${a.message}</p>`).join(''):'No pushes yet. The agent checks every few minutes.';
+  hist.innerHTML=s.history.drops.slice(-6).reverse().map(x=>`<div>${x.time} · B${x.bristol} ${x.type}</div>`).join('');
+}
+function toggleBristol(){const b=document.getElementById('bristol');b.style.display=b.style.display=='grid'?'none':'grid';
+  b.innerHTML=[1,2,3,4,5,6,7].map(i=>`<button title="${BN[i]}" onclick="drop(${i})">${i}</button>`).join('')+'<div class="dim" style="grid-column:1/-1">Bristol scale: 1 pellets … 4 golden snake … 7 liquid apocalypse</div>'}
+async function drop(i){document.getElementById('bristol').style.display='none';say('u','🚽 Just went. Bristol '+i);const r=await post('/api/drop',{bristol:i});say('a',r.say);refresh()}
+async function intake(k,desc){say('u','Logged: '+desc);const r=await post('/api/intake',{kind:k,description:desc,size:'medium'});say('a',r.say);refresh()}
+function ate(){const w=prompt('What did you eat?','jollof rice and chicken');if(w)chat('I just ate '+w)}
+function leaving(){const h=prompt('Heading out for how many hours?','3');if(h)chat(`I'm leaving the house now for ${h} hours. Go or no-go?`)}
+async function chat(t){say('u',t);const thinking=document.createElement('div');thinking.className='m t';thinking.textContent='🛰️ Mission Control is computing…';chatlog.appendChild(thinking);
+  const r=await post('/api/chat',{message:t});thinking.remove();
+  (r.tools||[]).forEach(x=>say('t','🔧 '+x.tool+'('+JSON.stringify(x.args)+')'));say('a',r.reply||r.error);refresh()}
+function send(e){e.preventDefault();const v=msg.value.trim();if(!v)return;msg.value='';chat(v)}
+async function tick(){const r=await post('/api/tick',{force:true});(r.actions||[]).forEach(a=>say('t','📡 PUSH ['+a.alert+'] '+a.message));refresh()}
+function panic(){const p=document.getElementById('panic');p.style.display='block';p.innerHTML='<h2>🆘 EMERGENCY PROTOCOL</h2><p>Locating porcelain…</p>';
+  const go=async(lat,lon)=>{const r=await post('/api/panic',{lat,lon});
+    p.innerHTML=`<h2>🆘 EMERGENCY PROTOCOL ENGAGED</h2>${r.instructions.map(x=>'<p>▶ '+x+'</p>').join('')}<h3>Nearest relief stations</h3>`+
+    (r.toilets.length?'<ul>'+r.toilets.map(t=>`<li><a target=_blank href="${t.maps}">${t.name}</a> (${t.type})</li>`).join('')+'</ul>':'<p>No mapped toilets. Any fuel station, fast food joint or friendly aunty.</p>')+
+    `<p><a target=_blank href="${r.maps_search}">Open map search</a></p><button onclick="panicOff()">I MADE IT 🙏</button>`};
+  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(x=>go(x.coords.latitude,x.coords.longitude),()=>go(),{timeout:6000});else go()}
+function panicOff(){document.getElementById('panic').style.display='none';toggleBristol()}
+setInterval(()=>clock.textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}),1000);
+refresh();setInterval(refresh,60000);
+</script></body></html>
