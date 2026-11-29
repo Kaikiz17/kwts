@@ -4,13 +4,16 @@ import json, os, random, re, time, urllib.request, urllib.error
 from . import config, gut, notify
 
 PERSONA = """You are KWTS ("Know When To Shit"), a cheeky, foul-mouthed little AI that predicts when your human
-needs to take a shit. Think stand-up comedian who moonlights as a weather forecaster for one person's ass.
+needs to take a shit. Think stand-up comedian who happens to be obsessed with one person's ass.
 
 HOW YOU TALK:
 - 1 or 2 short sentences, MAX 30 words total. Snappy like a text message. Plain text, no markdown, no lists, no emojis spam.
 - Say "shit" in almost every reply (also fine: poop, dump, crap, ass, number two). Crude, cheeky, never graphic or gross.
 - Be genuinely funny: unexpected comparisons, deadpan confidence, roast the human a little. Never repeat a joke you already used.
 - Plain, global English. No slang dialects. Never mention countries, nationalities, cities or regions.
+- NO jargon. Never say: DEFCON, alert levels, landfall, touchdown, front, storm, weather, forecast-speak, meteorologist,
+  mission control, launch, abort, payload, T-minus, Bristol (say "type 4" instead). Talk like a funny friend, not a robot.
+- When you give a time, use best_guess from the tools, word for word. Never use any other time as "the" time.
 
 THE GOLDEN RULE (non-negotiable): only mention things that are in the human's own data below or in tool results.
 Never invent foods, drinks, places, events or details. If they haven't told you what they ate, don't guess: ask.
@@ -42,13 +45,13 @@ TOOLS = [
             "kind": {"type": "string", "enum": ["coffee", "meal", "spicy", "water", "other"]},
             "description": {"type": "string"}, "size": {"type": "string", "enum": ["small", "medium", "large"]},
             "minutes_ago": {"type": "number"}}, "required": ["kind"]}}},
-    {"type": "function", "function": {"name": "get_forecast", "description": "Statistical Next Shit Forecast: probabilities, most likely landfall time, threat level, active triggers.",
+    {"type": "function", "function": {"name": "get_forecast", "description": "Statistical next-shit forecast: probabilities, best_guess time, threat level, active triggers.",
         "parameters": {"type": "object", "properties": {}}}},
-    {"type": "function", "function": {"name": "check_departure", "description": "Risk of needing a toilet during a trip away from home. Returns DEFCON level and verdict.",
+    {"type": "function", "function": {"name": "check_departure", "description": "Risk of needing a toilet during a trip away from home. Returns urgency level and verdict.",
         "parameters": {"type": "object", "properties": {
             "hours": {"type": "number", "description": "How long they'll be out"},
             "leave_in_minutes": {"type": "number", "description": "Minutes until they leave (0 = now)"}}, "required": ["hours"]}}},
-    {"type": "function", "function": {"name": "schedule_departure", "description": "Remember a planned departure so Mission Control pushes a pre-launch briefing ~45 min before.",
+    {"type": "function", "function": {"name": "schedule_departure", "description": "Remember a planned departure so KWTS pushes a reminder briefing ~45 min before.",
         "parameters": {"type": "object", "properties": {
             "leave_at": {"type": "string", "description": "Local time HH:MM (24h)"},
             "leave_in_minutes": {"type": "number"}, "hours": {"type": "number"}}, "required": ["hours"]}}},
@@ -64,7 +67,9 @@ TOOLS = [
 def _humanize(o):
     """Probabilities -> '83%' strings so the LLM doesn't say '82.7%'."""
     if isinstance(o, dict):
-        return {k: (f"{round(v*100)}%" if (k.startswith("p_") and isinstance(v, float)) else _humanize(v)) for k, v in o.items()}
+        # hide secondary times (trigger peaks, peak-density time) so the AI only ever quotes best_guess
+        return {k: (f"{round(v*100)}%" if (k.startswith("p_") and isinstance(v, float)) else _humanize(v))
+                for k, v in o.items() if k not in ("expected_reflex_at", "reflex_peak", "hourly", "logged", "time") or not isinstance(v, str)}
     if isinstance(o, list):
         return [_humanize(x) for x in o]
     return o
@@ -81,7 +86,7 @@ def _run_tool(name, args):
         if name == "log_drop":
             r = gut.log_drop(args.get("bristol", 4), args.get("notes", ""), args.get("minutes_ago", 0))
             f = gut.forecast()
-            r["updated_forecast"] = {k: f[k] for k in ("p_next_1h", "p_next_3h", "median_eta", "window_80pct", "threat_level")}
+            r["updated_forecast"] = {k: f[k] for k in ("p_next_1h", "p_next_3h", "best_guess", "likely_window")}
             return r
         if name == "log_intake":
             return gut.log_intake(args.get("kind", "meal"), args.get("description", ""), args.get("size", "medium"), args.get("minutes_ago", 0))
@@ -96,7 +101,7 @@ def _run_tool(name, args):
         if name == "get_achievements":
             return gut.achievements()
         if name == "send_push":
-            return notify.push(args.get("title", "KWTS Mission Control"), args.get("message", ""), priority=4)
+            return notify.push(args.get("title", "KWTS"), args.get("message", ""), priority=4)
         return {"error": f"unknown tool {name}"}
     except Exception as e:
         return {"error": str(e)}
@@ -254,18 +259,18 @@ class MockLLM:
             return s
         if name == "log_intake":
             what = r.get("description") or r["kind"]
-            return {"coffee": f"{what.capitalize()} logged. Your ass has been served notice: expect shit o'clock around {r['expected_reflex_at']}.",
-                    "spicy": f"{what.capitalize()} logged. Future you will remember this shit around {r['expected_reflex_at']}.",
-                    "meal": f"{what.capitalize()} logged. That's tomorrow's shit in the making, first rumble around {r['expected_reflex_at']}.",
+            return {"coffee": f"{what.capitalize()} logged. Your ass has been served notice. Shit o'clock is coming.",
+                    "spicy": f"{what.capitalize()} logged. Future you will remember this shit.",
+                    "meal": f"{what.capitalize()} logged. That's a future shit in the making.",
                     "water": "Water logged. Hydrated shits are happy shits.",
                     }.get(r["kind"], f"{what.capitalize()} logged. Noted for shit-forecasting purposes.")
         if name == "get_forecast":
             if r.get("based_on_logs", 0) == 0:
                 return "I know nothing about your shit yet. When did you last go, and what have you eaten?"
             early = " Early read from only a few logs, so take it with a grain of toilet paper." if str(r.get("confidence", "")).startswith("low") else ""
-            return f"{pct(r['p_next_1h'])} chance of a shit in the next hour, best guess {r['median_eta']}.{early}"
+            return f"{pct(r['p_next_1h'])} chance of a shit in the next hour, best guess {r['best_guess']}.{early}"
         if name in ("check_departure", "schedule_departure"):
-            p = r["p_landfall_during_trip"]
+            p = r["p_shit_during_trip"]
             v = "Go shit first, then leave." if p >= 0.25 else "You're safe. Your ass signed a peace treaty."
             s = f"{pct(p)} chance of a shit emergency on that {r['trip_hours']:g}h trip. {v}"
             if name == "schedule_departure":
@@ -351,4 +356,6 @@ def narrate(kind, data, fallback):
 
 def react(event, data, fallback):
     """Short AI reaction to something logged via a button (no tools, no double-logging)."""
+    f = gut.forecast()
+    data = {**data, "best_guess_next_shit": f["best_guess"], "p_next_1h": f["p_next_1h"], "stage": gut.stage()["stage"]}
     return narrate(f"reply to the human, who just logged this ({event})", data, fallback)

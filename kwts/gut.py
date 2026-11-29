@@ -4,13 +4,13 @@ from datetime import datetime, timedelta
 from . import config
 
 BRISTOL = {
-    1: ("Rabbit Pellets", "Separate hard lumps. Constipation Front. Drink water, soldier."),
-    2: ("Lumpy Log", "Sausage-shaped but lumpy. Mild drought conditions."),
-    3: ("Cracked Sausage", "Sausage with cracks. Respectable. Solid B+."),
-    4: ("The Golden Snake", "Smooth and soft. Textbook. The gods weep with joy."),
-    5: ("Soft Nuggets", "Soft blobs, clear edges. Slight humidity."),
-    6: ("Mushy Mudslide", "Fluffy, ragged edges. Storm warning."),
-    7: ("Liquid Apocalypse", "Entirely liquid. Category 5. Hydrate and pray."),
+    1: ("Rabbit Pellets", "Hard little lumps. Drink some water, champ."),
+    2: ("Lumpy Log", "Firm and lumpy. A bit backed up."),
+    3: ("Cracked Sausage", "Solid with cracks. Respectable shit."),
+    4: ("The Golden Snake", "Smooth and soft. A perfect shit."),
+    5: ("Soft Nuggets", "Soft blobs. Slightly rushed shit."),
+    6: ("Mushy Mudslide", "Mushy and ragged. Your gut is annoyed."),
+    7: ("Liquid Apocalypse", "Pure liquid. Drink water and stay near a toilet."),
 }
 
 # trigger kinds: (peak minutes after intake, spread minutes, strength)
@@ -106,7 +106,7 @@ def schedule_departure(leave_in_minutes=0, hours=2.0, leave_at=None):
         c.execute("INSERT INTO departures(leave_at,hours,warned) VALUES(?,?,0)", (_iso(t), float(hours or 2)))
     res = check_departure(hours=float(hours or 2), leave_in_minutes=max(0, (t - now()).total_seconds() / 60))
     res["scheduled_for"] = fmt(t)
-    res["note"] = "Mission Control will push a pre-departure briefing ~45 min before launch."
+    res["note"] = "KWTS will send a reminder to the phone about 45 min before leaving."
     return res
 
 
@@ -220,7 +220,7 @@ def _model():
 
 
 def _hazard(t, last, mu, sd, tod, ints):
-    """Landfall hazard (events/hour) at time t."""
+    """Chance-per-hour of needing to shit at time t."""
     if last:
         e = (t - last).total_seconds() / 3600
         f = _gauss(e, mu, sd)
@@ -260,7 +260,7 @@ def today_summary():
     return {"stage": st["stage"], "drops_logged_total": st["logs"], "drops_needed_for_full_forecast": st["needed"],
             "last_drop": st["last"], "hours_since_last_drop": st["hours_since_last"],
             "usual_times": st["usual_times"],
-            "intake_last_12h": [{"what": x["description"] or x["kind"], "kind": x["kind"], "size": x["size"], "at": fmt(x["ts"])} for x in ints],
+            "intake_last_12h": [{"what": x["description"] or x["kind"], "kind": x["kind"], "size": x["size"], "eaten_at": fmt(x["ts"])} for x in ints],
             "recent_bristol": [x["bristol"] for x in drops(7)][-5:]}
 
 
@@ -329,9 +329,9 @@ def forecast(horizon_hours=24, step_min=5):
     p1 = p_within(1)
     return {
         "now": fmt(t0),
-        "landfall_most_likely": fmt(peak_t),
-        "median_eta": fmt(median) if median else "beyond 24h (concerning)",
-        "window_80pct": f"{fmt(lo) if lo else '?'} - {fmt(hi) if hi else 'tomorrow-ish'}",
+        # ONE source of truth for "when": everything (UI, alerts, AI, trip checks) uses best_guess.
+        "best_guess": fmt(median) if median else "not within 24 hours",
+        "likely_window": f"{fmt(lo) if lo else 'now'} - {fmt(hi) if hi else 'tomorrow'}",
         "p_next_1h": round(p1, 3), "p_next_3h": round(p_within(3), 3),
         "p_next_6h": round(p_within(6), 3), "p_next_24h": round(p_within(24), 3),
         "hours_since_last": round(since, 1) if since is not None else None,
@@ -339,7 +339,7 @@ def forecast(horizon_hours=24, step_min=5):
         "expected_bristol": _expected_bristol(d, ints),
         "avg_interval_h": round(mu, 1), "interval_sd_h": round(sd, 1), "drops_logged_30d": len(d),
         "active_triggers": active,
-        "threat_level": threat(p1),
+        "urgency": threat(p1),
         "based_on_logs": len(d),
         "confidence": "high" if len(d) >= 3 * READY_LOGS else ("medium" if len(d) >= READY_LOGS else "low (still learning, few logs)"),
         "hourly": hourly,
@@ -356,11 +356,11 @@ def _expected_bristol(d, ints):
 
 
 def threat(p):
-    if p >= 0.70: return {"defcon": 1, "label": "DEFCON 1 - LANDFALL IMMINENT", "color": "#ff2d2d"}
-    if p >= 0.45: return {"defcon": 2, "label": "DEFCON 2 - BROWN ALERT", "color": "#ff7a00"}
-    if p >= 0.25: return {"defcon": 3, "label": "DEFCON 3 - RUMBLINGS DETECTED", "color": "#ffc400"}
-    if p >= 0.10: return {"defcon": 4, "label": "DEFCON 4 - PARTLY CLOUDY", "color": "#7ac943"}
-    return {"defcon": 5, "label": "DEFCON 5 - ALL CLEAR", "color": "#2ecc71"}
+    if p >= 0.70: return {"level": 1, "label": "Any minute now", "color": "#ff2d2d"}
+    if p >= 0.45: return {"level": 2, "label": "Likely soon", "color": "#ff7a00"}
+    if p >= 0.25: return {"level": 3, "label": "Rumbling", "color": "#ffc400"}
+    if p >= 0.10: return {"level": 4, "label": "Quiet", "color": "#7ac943"}
+    return {"level": 5, "label": "All clear", "color": "#2ecc71"}
 
 
 def check_departure(hours=2.0, leave_in_minutes=0):
@@ -375,19 +375,19 @@ def check_departure(hours=2.0, leave_in_minutes=0):
     p_trip = during / max(1e-6, 1 - before)  # conditional: you haven't gone before leaving
     t = threat(p_trip)
     if p_trip >= 0.45:
-        verdict = "GO NOW. Do not pass Go. Do not collect your keys. Toilet first."
+        verdict = "Go shit now, then leave."
     elif p_trip >= 0.25:
-        verdict = "Strongly advise a precautionary sit. Plant the seed, see what grows."
+        verdict = "Try a quick shit before you leave."
     elif p_trip >= 0.10:
-        verdict = "Probably safe. Know where the nearest clean toilet is. Just in case."
+        verdict = "Probably safe. Know where a toilet is, just in case."
     else:
-        verdict = "Safe to leave. Your colon has signed the non-aggression pact."
+        verdict = "Safe to leave. Your ass is chill."
     if leave_in_minutes > 60 and p_trip >= 0.25:
-        verdict = "Mandatory pre-launch sit before you leave. Mission Control will remind you."
+        verdict = "Take a shit before you leave."
     return {"confidence": f["confidence"], "based_on_logs": f["based_on_logs"],
             "trip_hours": hours, "leave_in_minutes": round(leave_in_minutes),
-            "p_landfall_during_trip": round(p_trip, 3), "threat_level": t, "verdict": verdict,
-            "landfall_most_likely": f["landfall_most_likely"], "active_triggers": f["active_triggers"]}
+            "p_shit_during_trip": round(p_trip, 3), "urgency": t, "verdict": verdict,
+            "best_guess": f["best_guess"], "go_before": f["best_guess"], "active_triggers": f["active_triggers"]}
 
 
 def forecast_cum(horizon_hours):
@@ -409,11 +409,11 @@ def _cum_curve(d, mu, sd, tod, horizon_hours, step_min=5):
 
 # ---------------- achievements ----------------
 ACHIEVEMENTS = {
-    "first_blood": ("First Contact", "Logged your first drop. Houston, we have a log."),
+    "first_blood": ("First Contact", "Logged your first shit. Welcome aboard."),
     "iron_colon": ("Iron Colon", "7-day streak with at least one drop per day."),
     "clockwork": ("Swiss Clockwork", "5+ drops with time-of-day spread under 1 hour."),
     "golden_snake": ("Golden Snake Charmer", "Three Bristol 4s in a row. Perfection."),
-    "coffee_rocket": ("Coffee Rocket", "Dropped within 45 min of coffee. Caffeine-assisted launch."),
+    "coffee_rocket": ("Coffee Rocket", "Shit within 45 min of coffee."),
     "night_shift": ("Night Shift", "A drop between midnight and 4 AM. The owls salute you."),
     "early_bird": ("Early Bird Gets the Turd", "A drop before 6 AM."),
     "double_tap": ("Double Tap", "Two drops within 2 hours. The sequel nobody asked for."),

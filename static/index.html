@@ -262,7 +262,7 @@ textarea.field{resize:none;height:84px;line-height:1.45}
 
     <section class="card" style="animation-delay:.15s"><h3><span>Achievements</span><span class="streak" id="streak">🔥 0 day streak</span></h3><div class="badges" id="badges"></div></section>
   </div>
-  <div class="foot">Your gut, forecast like the weather. Not medical advice.</div>
+  <div class="foot">Know when to shit. Not medical advice.</div>
 </div>
 
 <div class="scrim" id="scrim" onclick="closeSheet()"></div>
@@ -307,7 +307,7 @@ const get=u=>fetch(u,{headers:H()}).then(r=>r.json());
 const post=(u,b)=>fetch(u,{method:'POST',headers:H(),body:JSON.stringify(b||{})}).then(r=>r.json());
 const $=id=>document.getElementById(id);
 const BRISTOL=[[1,'Rabbit pellets','Hard, separate lumps'],[2,'Lumpy log','Firm but lumpy'],[3,'Cracked log','Firm with cracks'],[4,'The golden snake','Smooth and perfect'],[5,'Soft nuggets','Soft with clear edges'],[6,'Mudslide','Mushy, ragged edges'],[7,'Liquid chaos','Entirely liquid']];
-const TONE={1:['#ff5b5b','Imminent'],2:['#ff8a3d','High chance'],3:['#ffc145','Rumbling'],4:['#7bdc8a','Low chance'],5:['#4fd1a5','All clear']};
+const TONE={1:['#ff5b5b','Any minute now'],2:['#ff8a3d','High chance'],3:['#ffc145','Rumbling'],4:['#7bdc8a','Low chance'],5:['#4fd1a5','All clear']};
 const KIND={coffee:'☕',meal:'🍽️',spicy:'🌶️',water:'💧',other:'🍪'};
 const BADGE={first_blood:'🚀',iron_colon:'🛡️',clockwork:'⏱️',golden_snake:'🏆',coffee_rocket:'☕',night_shift:'🌙',early_bird:'🌅',double_tap:'⚡',ring_of_fire:'🔥'};
 let S=null,segK='p_next_1h',segL='in the next hour',greeted=false;
@@ -319,8 +319,8 @@ function show(id){['st-new','st-learn','st-ready'].forEach(x=>$(x).hidden=(x!==i
 
 function setGauge(){if(!S)return;const p=S.forecast[segK]||0;$('arc').style.strokeDashoffset=540.35*(1-p);animateNum($('pct'),Math.round(p*100));$('pctlbl').textContent='chance '+segL}
 document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#seg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');segK=b.dataset.k;segL=b.dataset.l;setGauge()});
-function headline(f){const d=f.threat_level.defcon,eta=f.median_eta;
-  return {1:`Shit is imminent. Find a toilet before ${f.landfall_most_likely}.`,2:`Pressure's building. You'll likely need to go by ${eta}.`,
+function headline(f){const d=f.urgency.level,eta=f.best_guess;
+  return {1:`Shit incoming. Get to a toilet before ${eta}.`,2:`Pressure's building. You'll likely need to go by ${eta}.`,
   3:`A few rumblings. Most likely around ${eta}.`,4:`Mostly calm. Next window looks like ${eta}.`,5:`All clear. Your ass is off duty until about ${eta}.`}[d]}
 
 async function refresh(){
@@ -333,14 +333,14 @@ async function refresh(){
     $('lhead').textContent=st.logs===0?`Log your next shit and KWTS starts learning your rhythm.`:`${left} more ${left===1?'shit':'shits'} and your full forecast unlocks.`;
     const meta=[];
     if(st.last)meta.push(['🚽','Last shit',`${st.last} · ${ago(st.hours_since_last)}`]);
-    (f.active_triggers||[]).forEach(t=>meta.push([KIND[t.kind]||'🍽️',t.what||t.kind,`Logged ${t.logged} · usually kicks in around ${t.reflex_peak}`]));
+    (f.active_triggers||[]).forEach(t=>meta.push([KIND[t.kind]||'🍽️',t.what||t.kind,`Logged ${t.logged} · counted in your forecast`]));
     if(st.usual_times&&st.usual_times.length)meta.push(['🕒','Usually goes',st.usual_times.join(', ')]);
     $('lmeta').innerHTML=meta.map(m=>`<div class="meta"><div class="tl-ic">${m[0]}</div><div><b>${esc(m[1])}</b><span>${esc(m[2])}</span></div></div>`).join('');
   } else {show('st-ready');
-    const d=f.threat_level.defcon,[c,l]=TONE[d];$('pill').style.color=c;$('pill').querySelector('span').textContent=l;
+    const d=f.urgency.level,[c,l]=TONE[d];$('pill').style.color=c;$('pill').querySelector('span').textContent=l;
     const h=new Date().getHours();$('greet').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+' · Shit forecast';
     $('headline').textContent=headline(f);setGauge();
-    const tm=/tomorrow/.test(f.median_eta);$('eta').textContent=f.median_eta.replace(/ tomorrow.*/,'').replace(/ (AM|PM)/,m=>m.toLowerCase());$('eta').nextElementSibling.textContent=tm?'Best guess · tmrw':'Best guess';
+    const tm=/tomorrow/.test(f.best_guess);$('eta').textContent=f.best_guess.replace(/ tomorrow.*/,'').replace(/ (AM|PM)/,m=>m.toLowerCase());$('eta').nextElementSibling.textContent=tm?'Best guess · tmrw':'Best guess';
     $('since').textContent=f.hours_since_last==null?'–':(f.hours_since_last<1?Math.round(f.hours_since_last*60)+'m':Math.round(f.hours_since_last)+'h');
     $('front').textContent='Type '+f.expected_bristol;
     const mx=Math.max(...f.hourly.map(x=>x.p),.01),top=Math.max(...f.hourly.map(x=>x.p));

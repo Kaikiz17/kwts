@@ -1,22 +1,22 @@
 # 💩 KWTS — Know When To Shit
 
-**An autonomous bowel-forecasting agent that lives on a Fly.io Sprite, thinks with Ollama, and texts your phone before your colon does.**
+**An AI agent that predicts when you need to take a shit. It lives on a Fly.io Sprite, thinks with Ollama, and texts your phone before your ass does.**
 
 Built for Fly.io **Hacksgiving 2026** (gunning for the Weird Uncle Award).
 
-> "93% chance of an in-flight emergency mid-sermon. NO-GO. Toilet first, then praise." — KWTS, deciding whether I can go to church
+> "Yes. 67% odds your shit lands at 12:43 AM, right when the coffee hits. Drop it now, leave with an empty ass and zero regrets." (KWTS, when I asked if I should go before leaving)
 
 **Runs on a [Fly.io Sprite](https://sprites.dev)** as a persistent service. **Ollama Cloud is the brain**, reached through the **Sprites Ollama connector** (the Sprites gateway holds the API key, so the Sprite never sees it).
 
-KWTS is not a chatbot. It's Mission Control for your gut:
+KWTS is not a chatbot. It's an agent that watches your gut:
 
 - **Gut telemetry** — log drops (time + Bristol Stool Scale 1-7) and intake (coffee, meals, spicy food, water). Stored in SQLite on the Sprite's persistent disk.
 - **Starts empty, learns only from you** — no sample data. A 10-second first-run flow asks when you last went and your usual times; forecasts run in an honest "learning" mode until you've logged 5 shits, then unlock fully. Every number comes from your own logs.
 - **Installable app (PWA)** — Add to Home Screen on iOS/Android and it opens full-screen like a native app. Data lives on the Sprite.
-- **Next Shit Forecast** — a real statistical model: renewal hazard from your average interval, your personal time-of-day pattern, gastrocolic-reflex trigger curves (coffee ~30 min, meals ~45 min, spicy food ~8 h "Ring of Fire"), and a post-drop refractory period. It outputs probability windows (next 1h / 3h / 24h), peak landfall time, 50/50 ETA, an expected Bristol "front", and a DEFCON threat level.
-- **Leaving-the-house check** — "heading out for 3 hours" → probability of an in-flight emergency, DEFCON level, verdict: **GO NOW** or **safe to leave**. Schedule a departure and it pushes a go/no-go briefing ~45 min before launch.
-- **Ollama is the brain** — natural-language chat goes through an agent loop: Ollama (`glm-5.3-flash` by default, falls back to `gpt-oss:120b`) gets the tools (`log_drop`, `log_intake`, `get_forecast`, `check_departure`, `schedule_departure`, `get_history`, `get_achievements`, `send_push`) via `/api/chat` tool calling, decides what to call, and narrates the results as a deadpan bowel meteorologist / NASA launch controller. It never invents numbers: the stats engine does the maths, the LLM does the vibes.
-- **Proactive loop** — a background scheduler re-runs the forecast every 10 min and pushes to your phone (ntfy.sh, no account; Telegram optional): landfall warnings, pre-departure briefings, and a morning gut weather report. Ollama writes every push.
+- **Next shit forecast**: a real statistical model built from your average gap between shits, your usual times of day, how fast coffee (~30 min), meals (~45 min) and spicy food (~8 h) usually kick in, and a short "just went" cooldown. It gives one best-guess time used everywhere (app, alerts, AI), plus the chance in the next 1h / 3h / 24h.
+- **Leaving-the-house check**: "heading out for 3 hours" gives the chance of a shit emergency while you're out and a clear verdict: go now, or safe to leave. Schedule a departure and it texts you about 45 min before.
+- **Ollama is the brain** — natural-language chat goes through an agent loop: Ollama (`glm-5.3-flash` by default, falls back to `gpt-oss:120b`) gets the tools (`log_drop`, `log_intake`, `get_forecast`, `check_departure`, `schedule_departure`, `get_history`, `get_achievements`, `send_push`) via `/api/chat` tool calling, decides what to call, and replies in 1-2 short, crude, funny sentences about only what you actually logged. It never invents numbers: the stats engine does the maths, the LLM does the vibes.
+- **Proactive loop** — a background scheduler re-runs the forecast every 10 min and pushes to your phone (ntfy.sh, no account; Telegram optional): "shit incoming" warnings, reminders before you leave, and a morning heads-up. Ollama writes every push.
 - **Achievements** — Iron Colon (7-day streak), Swiss Clockwork, Golden Snake Charmer, Coffee Rocket, Ring of Fire, Double Tap, Night Shift…
 - **🆘 Panic mode** — big red button: breathing/clenching protocol + nearest toilets from OpenStreetMap (falls back to a map search).
 - **Never dies on stage** — if Ollama is unreachable, a rule-based mock brain speaks the same tool-calling protocol so the demo keeps going.
@@ -31,7 +31,7 @@ kwts/
   kwts/scheduler.py  proactive loop (+ optional Sprite Tasks API keep-awake)
   kwts/notify.py     ntfy / Telegram push
   kwts/server.py     HTTP API + web UI server
-  static/index.html  Mission Control UI
+  static/index.html  web app (installable PWA)
   cli.py             command line
   deploy/sprite-setup.sh   registers the Sprite service
 ```
@@ -83,7 +83,7 @@ cd ~/kwts && cp .env.example .env && nano .env    # (or vi)
 
 KWTS auto-discovers the connector at boot by calling `https://api.sprites.dev/v1/gateway/list` from inside the Sprite and picking the Ollama entry's `gateway_base_url`, then sends `POST <gateway_base_url>/api/chat` **without any API key** — the Sprites gateway attaches the stored credential. The key never touches the Sprite. If auto-discovery doesn't find it, copy the gateway URL from the connector detail page into `.env` as `SPRITES_OLLAMA_GATEWAY=...`.
 
-Check the brain is reachable: `cd ~/kwts && python3 cli.py ollama-check` (must say `MISSION CONTROL ONLINE`, not `401`).
+Check the brain is reachable: `cd ~/kwts && python3 cli.py ollama-check` (must say `KWTS ONLINE`, not `401`).
 
 **6. Run it as a persistent service** (inside `sprite console`):
 ```bash

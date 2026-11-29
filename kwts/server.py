@@ -90,7 +90,7 @@ class H(BaseHTTPRequestHandler):
         if path == "/healthz":
             return self._json({"ok": True})
         if not self._authed():
-            return self._json({"error": "bad key. Mission Control does not recognise your colon."}, 401)
+            return self._json({"error": "Wrong key. KWTS doesn't recognise this ass."}, 401)
         if path == "/api/status":
             return self._json({"brain": brain.brain_status(), "stage": gut.stage(), "forecast": gut.forecast(), "demo": DEMO, "achievements": gut.achievements(),
                                "history": gut.history(3), "alerts": gut.recent_alerts(5), "last_tick": gut.kv_get("last_tick"),
@@ -134,7 +134,7 @@ class H(BaseHTTPRequestHandler):
                     return self._json({"error": "demo mode is off"}, 403)
                 return self._json(gut.seed_demo(int(b.get("days", 14))))
             if path == "/api/test-push":
-                return self._json(notify.push("💩 KWTS test", "Mission Control to colon: comms check. If you can read this, the pipes work.", 3))
+                return self._json(notify.push("💩 KWTS test", "Test shit alert. If you can read this, the pipes work.", 3))
             if path == "/api/panic":
                 lat, lon = b.get("lat"), b.get("lon")
                 toilets = find_toilets(lat, lon) if lat and lon else []
@@ -154,7 +154,7 @@ def main():
         print("[kwts] KWTS_DEMO=1 and empty database - loading sample history", gut.seed_demo())
     print(f"[kwts] brain: {brain.brain_status()}")
     scheduler.start()
-    print(f"[kwts] Mission Control online at http://{config.HOST}:{config.PORT}")
+    print(f"[kwts] online at http://{config.HOST}:{config.PORT}")
     ThreadingHTTPServer((config.HOST, config.PORT), H).serve_forever()
 
 

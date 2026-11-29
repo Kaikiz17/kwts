@@ -26,9 +26,9 @@ def main(a):
     elif cmd == "reset": print(gut.reset_all())
     elif cmd == "ollama-check":
         l = brain.get_llm(); print("backend:", l.label)
-        try: print("reply:", (l.chat([{"role": "user", "content": "Reply with exactly: MISSION CONTROL ONLINE"}]).get("content") or "(empty text, but the call succeeded)").strip())
+        try: print("reply:", (l.chat([{"role": "user", "content": "Reply with exactly: KWTS ONLINE"}]).get("content") or "(empty text, but the call succeeded)").strip())
         except Exception as e: print("FAILED:", e)
-    elif cmd == "push-test": print(notify.push("💩 KWTS test", "Comms check from Mission Control."))
+    elif cmd == "push-test": print(notify.push("💩 KWTS test", "Test shit alert."))
     else: print(__doc__)
 
 if __name__ == "__main__":

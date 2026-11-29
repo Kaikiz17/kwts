@@ -47,7 +47,7 @@ LLM_TIMEOUT = int(env("KWTS_LLM_TIMEOUT", "60"))
 
 # --- Proactive loop ---
 CHECK_MINUTES = int(env("KWTS_CHECK_MINUTES", "10"))
-ALERT_THRESHOLD = float(env("KWTS_ALERT_THRESHOLD", "0.55"))   # P(landfall within 60 min)
+ALERT_THRESHOLD = float(env("KWTS_ALERT_THRESHOLD", "0.55"))   # P(need to shit within 60 min)
 MORNING_HOUR = int(env("KWTS_MORNING_HOUR", "7"))
 KEEP_AWAKE = env("KWTS_KEEP_AWAKE", "0") == "1"   # hold the Sprite awake via Tasks API
 
