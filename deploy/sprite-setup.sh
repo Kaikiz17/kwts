@@ -17,5 +17,5 @@ echo "Local check: curl -s localhost:8080/healthz"
 curl -s localhost:8080/healthz || true
 echo
 echo "Gateway connectors visible to this Sprite:"
-curl -s https://api.sprites.dev/v1/gateway/list || true
+curl -s https://api.sprites.dev/v1/gateway/list | python3 -c "import json,sys; [print(' ', c.get('provider'), c.get('gateway_base_url'), c.get('access_policy')) for c in json.load(sys.stdin).get('connections', [])]" || true
 echo
