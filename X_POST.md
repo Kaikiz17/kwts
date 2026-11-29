@@ -10,7 +10,7 @@ Runs on a @flydotio Sprite with @ollama as the brain. #Hacksgiving
 **2**
 "93% chance of an in-flight emergency. DEFCON 1. Do not collect your keys. Toilet first." 🚀💩
 
-My AI agent watches my coffee + jollof intake and does go/no-go launch polls before I leave the house.
+My AI agent watches my coffee + taco intake and does go/no-go launch polls before I leave the house.
 
 Built on @flydotio Sprites + @ollama Cloud for #Hacksgiving
 

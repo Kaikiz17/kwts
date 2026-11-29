@@ -19,12 +19,12 @@ def env(k, d=None):
     v = os.environ.get(k)
     return v if v not in (None, "") else d
 
-TZ_NAME = env("KWTS_TZ", "Africa/Lagos")
+TZ_NAME = env("KWTS_TZ", "UTC")
 try:
     from zoneinfo import ZoneInfo
     TZ = ZoneInfo(TZ_NAME)
-except Exception:  # no tzdata: fall back to WAT
-    TZ = timezone(timedelta(hours=1), "WAT")
+except Exception:  # no tzdata: fall back to UTC
+    TZ = timezone.utc
 
 DATA_DIR = os.path.expanduser(env("KWTS_DATA_DIR", "~/.kwts"))
 DB_PATH = os.path.join(DATA_DIR, "kwts.db")

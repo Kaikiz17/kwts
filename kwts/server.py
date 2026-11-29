@@ -9,8 +9,8 @@ PANIC_LINES = [
     "Breathe in through the nose. Clench with the confidence of a man who has never lost a battle.",
     "Do not cough. Do not laugh. Do not trust any fart. This is not a drill.",
     "Walk like a penguin with purpose. Short steps. Maximum dignity.",
-    "Think dry thoughts: Sahara. Crackers. Harmattan in January.",
-    "Abeg, no sudden movements. The payload is armed.",
+    "Think dry thoughts: deserts. Crackers. Hand dryers.",
+    "No sudden movements. The payload is armed.",
 ]
 
 

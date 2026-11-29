@@ -11,7 +11,7 @@ Built for Fly.io **Hacksgiving 2026** (gunning for the Weird Uncle Award).
 KWTS is not a chatbot. It's Mission Control for your gut:
 
 - **Gut telemetry** — log drops (time + Bristol Stool Scale 1-7) and intake (coffee, meals, spicy food, water). Stored in SQLite on the Sprite's persistent disk.
-- **Next Shit Forecast** — a real statistical model: renewal hazard from your average interval, your personal time-of-day pattern, gastrocolic-reflex trigger curves (coffee ~30 min, meals ~45 min, pepper soup ~8 h "Ring of Fire"), and a post-drop refractory period. It outputs probability windows (next 1h / 3h / 24h), peak landfall time, 50/50 ETA, an expected Bristol "front", and a DEFCON threat level.
+- **Next Shit Forecast** — a real statistical model: renewal hazard from your average interval, your personal time-of-day pattern, gastrocolic-reflex trigger curves (coffee ~30 min, meals ~45 min, extra-hot chili ~8 h "Ring of Fire"), and a post-drop refractory period. It outputs probability windows (next 1h / 3h / 24h), peak landfall time, 50/50 ETA, an expected Bristol "front", and a DEFCON threat level.
 - **Leaving-the-house check** — "heading out for 3 hours" → probability of an in-flight emergency, DEFCON level, verdict: **GO NOW** or **safe to leave**. Schedule a departure and it pushes a go/no-go briefing ~45 min before launch.
 - **Ollama is the brain** — natural-language chat goes through an agent loop: Ollama (`glm-5.3-flash` by default, falls back to `gpt-oss:120b`) gets the tools (`log_drop`, `log_intake`, `get_forecast`, `check_departure`, `schedule_departure`, `get_history`, `get_achievements`, `send_push`) via `/api/chat` tool calling, decides what to call, and narrates the results as a deadpan bowel meteorologist / NASA launch controller. It never invents numbers: the stats engine does the maths, the LLM does the vibes.
 - **Proactive loop** — a background scheduler re-runs the forecast every 10 min and pushes to your phone (ntfy.sh, no account; Telegram optional): landfall warnings, pre-departure briefings, and a morning gut weather report. Ollama writes every push.
@@ -39,7 +39,7 @@ kwts/
 ```bash
 cp .env.example .env          # optional
 KWTS_LLM_MODE=mock ./run.sh   # http://localhost:8080  (auto-seeds 14 days of fake history)
-python3 cli.py chat "had 2 coffees and jollof, leaving for church for 3 hours"
+python3 cli.py chat "had 2 coffees and a burrito, leaving for a 3 hour meeting"
 python3 cli.py forecast
 ```
 

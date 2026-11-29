@@ -77,7 +77,7 @@ def log_intake(kind="meal", description="", size="medium", minutes_ago=0):
     kind = (kind or "other").lower().strip()
     if kind not in TRIGGERS:
         txt = f"{kind} {description}".lower()
-        if any(w in txt for w in ("pepper", "spicy", "suya", "chilli", "chili", "hot sauce", "curry")): kind = "spicy"
+        if any(w in txt for w in ("spicy", "chilli", "chili", "hot sauce", "curry", "jalapeno", "hot wings", "sriracha", "vindaloo")): kind = "spicy"
         elif any(w in txt for w in ("coffee", "tea", "espresso", "latte", "energy drink")): kind = "coffee"
         elif any(w in txt for w in ("water",)): kind = "water"
         elif any(w in txt for w in ("drink", "juice", "soda", "beer", "malt")): kind = "other"
@@ -416,14 +416,14 @@ def seed_demo(days=14):
         for k in range(days, -1, -1):
             day = (base - timedelta(days=k)).replace(hour=0, minute=0)
             coffee = day + timedelta(hours=7, minutes=random.randint(10, 40))
-            ins(c, "INSERT INTO intake(ts,kind,size,description) VALUES(?,?,?,?)", (_iso(coffee), "coffee", "medium", "Nescafe, 2 sugar"))
-            ins(c, "INSERT INTO intake(ts,kind,size,description) VALUES(?,?,?,?)", (_iso(day + timedelta(hours=8)), "meal", "medium", random.choice(["bread and egg", "akara and pap", "noodles"])))
+            ins(c, "INSERT INTO intake(ts,kind,size,description) VALUES(?,?,?,?)", (_iso(coffee), "coffee", "medium", "double espresso"))
+            ins(c, "INSERT INTO intake(ts,kind,size,description) VALUES(?,?,?,?)", (_iso(day + timedelta(hours=8)), "meal", "medium", random.choice(["toast and eggs", "oatmeal", "breakfast burrito"])))
             ins(c, "INSERT INTO drops(ts,bristol,notes) VALUES(?,?,?)", (_iso(coffee + timedelta(minutes=random.randint(22, 48))), random.choice([3, 4, 4, 4, 5]), ""))
             lunch = day + timedelta(hours=13, minutes=random.randint(0, 50))
             spicy = random.random() < 0.3
-            ins(c, "INSERT INTO intake(ts,kind,size,description) VALUES(?,?,?,?)", (_iso(lunch), "spicy" if spicy else "meal", "large", "party jollof + pepper soup" if spicy else random.choice(["amala and ewedu", "rice and stew", "eba and egusi"])))
+            ins(c, "INSERT INTO intake(ts,kind,size,description) VALUES(?,?,?,?)", (_iso(lunch), "spicy" if spicy else "meal", "large", "extra-hot chili + jalapeno nachos" if spicy else random.choice(["chicken tacos", "pasta", "burrito bowl"])))
             if random.random() < 0.55 or spicy:
-                ins(c, "INSERT INTO drops(ts,bristol,notes) VALUES(?,?,?)", (_iso(lunch + timedelta(hours=random.uniform(5, 8))), 6 if spicy else random.choice([4, 5]), "pepper soup regret" if spicy else ""))
-            ins(c, "INSERT INTO intake(ts,kind,size,description) VALUES(?,?,?,?)", (_iso(day + timedelta(hours=15)), "water", "large", "sachet water x2"))
+                ins(c, "INSERT INTO drops(ts,bristol,notes) VALUES(?,?,?)", (_iso(lunch + timedelta(hours=random.uniform(5, 8))), 6 if spicy else random.choice([4, 5]), "chili regret" if spicy else ""))
+            ins(c, "INSERT INTO intake(ts,kind,size,description) VALUES(?,?,?,?)", (_iso(day + timedelta(hours=15)), "water", "large", "2 bottles of water"))
     kv_set("achievements", [a["id"] for a in achievements()["unlocked"]])
     return {"seeded_days": days, "drops": len(drops(60))}

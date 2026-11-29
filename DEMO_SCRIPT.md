@@ -6,7 +6,7 @@ Record on phone (screen record) or laptop. Deadpan delivery. Before recording: `
 |---|---|---|---|
 | 1 | 0-6s | Black screen, white text, then your face, serious | "Every year, millions of people leave the house… unprepared." |
 | 2 | 6-12s | Mission Control UI, DEFCON banner | "Introducing KWTS. Know When To Shit. An AI agent that forecasts your bowels." |
-| 3 | 12-22s | Tap ☕ Coffee, then "Ate something" → "party jollof". Banner jumps to BROWN ALERT / DEFCON 1 | "Coffee logged. Jollof logged. The gastrocolic reflex has entered the chat." |
+| 3 | 12-22s | Tap ☕ Coffee, then "Ate something" → "three tacos and a burrito". Banner jumps to BROWN ALERT / DEFCON 1 | "Coffee logged. Tacos logged. The gastrocolic reflex has entered the chat." |
 | 4 | 22-35s | Type in chat: *"leaving for church for 3 hours, go or no-go?"*. Show tool chips `check_departure(...)` and the reply | Let the screen talk. The reply says something like "93% chance of in-flight emergency. GO NOW." |
 | 5 | 35-45s | Phone buzzes with ntfy push (use "force agent tick") | "It's not a chatbot. It watches. It runs on a Fly.io Sprite and pings me before my colon does." |
 | 6 | 45-55s | Tap 🚽 I just went → Bristol 4 → "The Golden Snake… the gods weep with joy." Banner drops to ALL CLEAR | "Touchdown confirmed." (salute) |
@@ -18,4 +18,4 @@ Funny backup lines:
 - "Partly cloudy with a 40% chance of regret."
 - "Houston, we have a log."
 - "Your colon has signed the non-aggression pact."
-- "Pepper soup detected. The Ring of Fire arrives at 11 PM."
+- "Extra-hot chili detected. The Ring of Fire arrives at 11 PM."

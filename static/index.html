@@ -53,7 +53,7 @@ ul{margin:0;padding-left:18px}li{margin:3px 0}.dim{color:var(--dim);font-size:12
     <button class="b-go" onclick="toggleBristol()">🚽 I just went</button>
     <button class="b-cof" onclick="intake('coffee','coffee')">☕ Coffee</button>
     <button class="b-eat" onclick="ate()">🍛 Ate something</button>
-    <button class="b-spc" onclick="intake('spicy','pepper soup / spicy')">🌶️ Spicy</button>
+    <button class="b-spc" onclick="intake('spicy','extra-hot chili')">🌶️ Spicy</button>
     <button class="b-wat" onclick="intake('water','water')">💧 Water</button>
     <button class="b-out" onclick="leaving()">🚪 Leaving house</button>
     <button class="b-panic" onclick="panic()">🆘 EMERGENCY · NEED TOILET NOW</button>
@@ -97,7 +97,7 @@ function toggleBristol(){const b=document.getElementById('bristol');b.style.disp
   b.innerHTML=[1,2,3,4,5,6,7].map(i=>`<button title="${BN[i]}" onclick="drop(${i})">${i}</button>`).join('')+'<div class="dim" style="grid-column:1/-1">Bristol scale: 1 pellets … 4 golden snake … 7 liquid apocalypse</div>'}
 async function drop(i){document.getElementById('bristol').style.display='none';say('u','🚽 Just went. Bristol '+i);const r=await post('/api/drop',{bristol:i});say('a',r.say);refresh()}
 async function intake(k,desc){say('u','Logged: '+desc);const r=await post('/api/intake',{kind:k,description:desc,size:'medium'});say('a',r.say);refresh()}
-function ate(){const w=prompt('What did you eat?','jollof rice and chicken');if(w)chat('I just ate '+w)}
+function ate(){const w=prompt('What did you eat?','three tacos and a burrito');if(w)chat('I just ate '+w)}
 function leaving(){const h=prompt('Heading out for how many hours?','3');if(h)chat(`I'm leaving the house now for ${h} hours. Go or no-go?`)}
 async function chat(t){say('u',t);const thinking=document.createElement('div');thinking.className='m t';thinking.textContent='🛰️ Mission Control is computing…';chatlog.appendChild(thinking);
   const r=await post('/api/chat',{message:t});thinking.remove();
@@ -107,7 +107,7 @@ async function tick(){const r=await post('/api/tick',{force:true});(r.actions||[
 function panic(){const p=document.getElementById('panic');p.style.display='block';p.innerHTML='<h2>🆘 EMERGENCY PROTOCOL</h2><p>Locating porcelain…</p>';
   const go=async(lat,lon)=>{const r=await post('/api/panic',{lat,lon});
     p.innerHTML=`<h2>🆘 EMERGENCY PROTOCOL ENGAGED</h2>${r.instructions.map(x=>'<p>▶ '+x+'</p>').join('')}<h3>Nearest relief stations</h3>`+
-    (r.toilets.length?'<ul>'+r.toilets.map(t=>`<li><a target=_blank href="${t.maps}">${t.name}</a> (${t.type})</li>`).join('')+'</ul>':'<p>No mapped toilets. Any fuel station, fast food joint or friendly aunty.</p>')+
+    (r.toilets.length?'<ul>'+r.toilets.map(t=>`<li><a target=_blank href="${t.maps}">${t.name}</a> (${t.type})</li>`).join('')+'</ul>':'<p>No mapped toilets. Any gas station, fast food joint or sympathetic stranger.</p>')+
     `<p><a target=_blank href="${r.maps_search}">Open map search</a></p><button onclick="panicOff()">I MADE IT 🙏</button>`};
   if(navigator.geolocation)navigator.geolocation.getCurrentPosition(x=>go(x.coords.latitude,x.coords.longitude),()=>go(),{timeout:6000});else go()}
 function panicOff(){document.getElementById('panic').style.display='none';toggleBristol()}

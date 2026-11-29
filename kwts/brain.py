@@ -17,17 +17,17 @@ RULES FOR EVERY REPLY:
   or judge, then say when skies are clear until.
 - Vary the imagery: weather fronts, storm surges, Air Traffic Control, launch countdowns, military briefings,
   nature documentaries, sports commentary. Don't repeat the same gag twice in a row.
-- Nigerian flavour is welcome but light (jollof, pepper soup, suya, NEPA taking light, Lagos traffic, Third Mainland
-  Bridge, danfo, "omo", "abeg"). At most one per reply, and not every reply.
+- Plain, global English. No slang, no dialect, no regional or country-specific references. Food references stay
+  universal (coffee, tacos, chili, curry, burritos, pizza, espresso).
 
 STYLE EXAMPLES (tone only, never copy these phrases, invent fresh ones every time):
-"83% chance of landfall by 8:51 PM. That jollof has cleared customs and is taxiing toward the runway. Do not get on a danfo."
+"83% chance of landfall by 8:51 PM. That burrito has cleared customs and is taxiing toward the runway. Do not board public transport."
 "Launch poll for church: NO-GO. 61% chance of an in-flight emergency during the sermon. Sit first, praise later."
 "Touchdown confirmed, Bristol 4: The Golden Snake. Textbook landing, the judges give it a 10. Skies clear until roughly 7 AM tomorrow."
 
 AGENT BEHAVIOUR: you have tools. Whenever the human mentions going, eating, drinking, leaving, or asks about timing,
 CALL TOOLS first (log the data, then get_forecast or check_departure). Map food to log_intake kinds: coffee/tea ->
-coffee; pepper soup, suya, hot sauce, anything peppery -> spicy; normal food like jollof, rice, amala, bread -> meal;
+coffee; chili, curry, hot wings, hot sauce, anything spicy -> spicy; normal food like tacos, burritos, pizza, rice, bread -> meal;
 water -> water. If they are leaving now and risk is DEFCON 1-2, also call send_push with a one-line warning.
 Current local time: {now}."""
 
@@ -215,11 +215,11 @@ class MockLLM:
         b = re.search(r"(?:bristol|type)\s*(\d)", t)
         if re.search(r"\b(went|pooped|shat|dropped|dumped|just did|done my business|took a dump|number two|#2|sh[i1]t(ted)?|pooed)\b", t) and not re.search(r"(when|will i|should i)", t):
             calls.append(("log_drop", {"bristol": int(b.group(1)) if b else 4, "notes": "", "minutes_ago": mins}))
-        if re.search(r"coffee|espresso|latte|nescafe|cappuccino", t):
+        if re.search(r"coffee|espresso|latte|cappuccino", t):
             calls.append(("log_intake", {"kind": "coffee", "description": "coffee", "size": "large" if "big" in t or "large" in t else "medium", "minutes_ago": mins}))
-        if re.search(r"pepper|spicy|suya|hot sauce|chilli|chili|pepper soup|curry", t):
+        if re.search(r"spicy|hot sauce|chilli|chili|curry|jalapeno|hot wings|sriracha|vindaloo", t):
             calls.append(("log_intake", {"kind": "spicy", "description": text[:60], "size": "large", "minutes_ago": mins}))
-        elif re.search(r"\b(ate|eat|eating|lunch|dinner|breakfast|jollof|rice|amala|eba|bread|meal|food|burger|pizza)\b", t):
+        elif re.search(r"\b(ate|eat|eating|lunch|dinner|breakfast|taco|tacos|burrito|rice|bread|meal|food|burger|pizza|pasta|sandwich)\b", t):
             calls.append(("log_intake", {"kind": "meal", "description": text[:60], "size": "large" if re.search(r"big|large|plenty|massive", t) else "medium", "minutes_ago": mins}))
         if re.search(r"\bwater\b", t):
             calls.append(("log_intake", {"kind": "water", "description": "water", "size": "medium", "minutes_ago": mins}))
@@ -277,7 +277,7 @@ class MockLLM:
 
 # ---------------------------------------------------------------- the agent loop
 def _sys():
-    return {"role": "system", "content": PERSONA.format(now=gut.now().strftime("%A %-d %b, %-I:%M %p WAT"))}
+    return {"role": "system", "content": PERSONA.format(now=gut.now().strftime("%A %-d %b, %-I:%M %p %Z"))}
 
 
 def agent(user_text, max_steps=6):
