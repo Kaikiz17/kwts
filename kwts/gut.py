@@ -58,7 +58,8 @@ def _parse(s):
 
 
 def fmt(dt):
-    return dt.strftime("%-I:%M %p")
+    d = (dt.date() - now().date()).days
+    return dt.strftime("%-I:%M %p") + {0: "", 1: " tomorrow", -1: " yesterday"}.get(d, dt.strftime(" %a %-d %b"))
 
 
 # ---------------- writes ----------------
