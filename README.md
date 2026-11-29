@@ -77,6 +77,8 @@ cd ~/kwts && cp .env.example .env && nano .env    # (or vi)
 
 KWTS auto-discovers the connector at boot by calling `https://api.sprites.dev/v1/gateway/list` from inside the Sprite and picking the Ollama entry's `gateway_base_url`, then sends `POST <gateway_base_url>/api/chat` **without any API key** — the Sprites gateway attaches the stored credential. The key never touches the Sprite. If auto-discovery doesn't find it, copy the gateway URL from the connector detail page into `.env` as `SPRITES_OLLAMA_GATEWAY=...`.
 
+Check the brain is reachable: `cd ~/kwts && python3 cli.py ollama-check` (must say `MISSION CONTROL ONLINE`, not `401`).
+
 **6. Run it as a persistent service** (inside `sprite console`):
 ```bash
 cd ~/kwts && bash deploy/sprite-setup.sh

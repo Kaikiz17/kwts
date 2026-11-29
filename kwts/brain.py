@@ -246,7 +246,8 @@ def agent(user_text, max_steps=6):
         except Exception as e:
             if isinstance(llm, MockLLM):
                 raise
-            print(f"[kwts] LLM error ({llm.label}): {e}; using mock brain for this turn")
+            hint = " (Ollama rejected the API key - check OLLAMA_API_KEY / the connector)" if "401" in str(e) else ""
+            print(f"[kwts] LLM error ({llm.label}): {e}{hint}; using mock brain for this turn")
             llm = MockLLM()
             trace.append({"tool": "brain_failover", "args": {"error": str(e)[:200]}})
             continue

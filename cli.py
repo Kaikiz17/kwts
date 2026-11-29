@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """KWTS command line. Talks to the local database directly (works on the Sprite via `sprite exec`).
   python3 cli.py forecast | went [bristol] | ate <what> | coffee | spicy <what> | water
-                 leaving <hours> | chat "<message>" | tick | achievements | seed | push-test | serve"""
+                 leaving <hours> | chat "<message>" | tick | achievements | seed | push-test | ollama-check | serve"""
 import json, sys
 from kwts import gut, brain, scheduler, notify, server
 
@@ -23,6 +23,10 @@ def main(a):
     elif cmd == "tick": print(json.dumps(scheduler.tick(force="--force" in a), indent=1, default=str))
     elif cmd == "achievements": print(json.dumps(gut.achievements(), indent=1))
     elif cmd == "seed": print(gut.seed_demo())
+    elif cmd == "ollama-check":
+        l = brain.get_llm(); print("backend:", l.label)
+        try: print("reply:", l.chat([{"role": "user", "content": "Reply with exactly: MISSION CONTROL ONLINE"}]).get("content"))
+        except Exception as e: print("FAILED:", e)
     elif cmd == "push-test": print(notify.push("💩 KWTS test", "Comms check from Mission Control."))
     else: print(__doc__)
 
