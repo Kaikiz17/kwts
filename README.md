@@ -11,7 +11,9 @@ Built for Fly.io **Hacksgiving 2026** (gunning for the Weird Uncle Award).
 KWTS is not a chatbot. It's Mission Control for your gut:
 
 - **Gut telemetry** — log drops (time + Bristol Stool Scale 1-7) and intake (coffee, meals, spicy food, water). Stored in SQLite on the Sprite's persistent disk.
-- **Next Shit Forecast** — a real statistical model: renewal hazard from your average interval, your personal time-of-day pattern, gastrocolic-reflex trigger curves (coffee ~30 min, meals ~45 min, extra-hot chili ~8 h "Ring of Fire"), and a post-drop refractory period. It outputs probability windows (next 1h / 3h / 24h), peak landfall time, 50/50 ETA, an expected Bristol "front", and a DEFCON threat level.
+- **Starts empty, learns only from you** — no sample data. A 10-second first-run flow asks when you last went and your usual times; forecasts run in an honest "learning" mode until you've logged 5 shits, then unlock fully. Every number comes from your own logs.
+- **Installable app (PWA)** — Add to Home Screen on iOS/Android and it opens full-screen like a native app. Data lives on the Sprite.
+- **Next Shit Forecast** — a real statistical model: renewal hazard from your average interval, your personal time-of-day pattern, gastrocolic-reflex trigger curves (coffee ~30 min, meals ~45 min, spicy food ~8 h "Ring of Fire"), and a post-drop refractory period. It outputs probability windows (next 1h / 3h / 24h), peak landfall time, 50/50 ETA, an expected Bristol "front", and a DEFCON threat level.
 - **Leaving-the-house check** — "heading out for 3 hours" → probability of an in-flight emergency, DEFCON level, verdict: **GO NOW** or **safe to leave**. Schedule a departure and it pushes a go/no-go briefing ~45 min before launch.
 - **Ollama is the brain** — natural-language chat goes through an agent loop: Ollama (`glm-5.3-flash` by default, falls back to `gpt-oss:120b`) gets the tools (`log_drop`, `log_intake`, `get_forecast`, `check_departure`, `schedule_departure`, `get_history`, `get_achievements`, `send_push`) via `/api/chat` tool calling, decides what to call, and narrates the results as a deadpan bowel meteorologist / NASA launch controller. It never invents numbers: the stats engine does the maths, the LLM does the vibes.
 - **Proactive loop** — a background scheduler re-runs the forecast every 10 min and pushes to your phone (ntfy.sh, no account; Telegram optional): landfall warnings, pre-departure briefings, and a morning gut weather report. Ollama writes every push.
@@ -24,7 +26,7 @@ Stack: Python 3 **standard library only** (no pip install), SQLite, one HTML fil
 ```
 kwts/
   kwts/config.py     env + .env loader
-  kwts/gut.py        data store, forecast engine, departure risk, achievements, demo seed
+  kwts/gut.py        data store, forecast engine, departure risk, achievements, onboarding
   kwts/brain.py      Ollama client (Sprites connector or direct), tools, agent loop, mock brain
   kwts/scheduler.py  proactive loop (+ optional Sprite Tasks API keep-awake)
   kwts/notify.py     ntfy / Telegram push
@@ -38,8 +40,8 @@ kwts/
 
 ```bash
 cp .env.example .env          # optional
-KWTS_LLM_MODE=mock ./run.sh   # http://localhost:8080  (auto-seeds 14 days of fake history)
-python3 cli.py chat "had 2 coffees and a burrito, leaving for a 3 hour meeting"
+KWTS_LLM_MODE=mock ./run.sh   # http://localhost:8080  (starts empty, with a first-run flow)
+python3 cli.py chat "had 2 coffees, leaving for a 3 hour meeting"
 python3 cli.py forecast
 ```
 
@@ -114,7 +116,8 @@ Sprites pause when idle (no compute bill). The service survives that: it is froz
 | POST | `/api/leaving` | `{"hours": 3}` |
 | POST | `/api/tick` | `{"force": true}`: run the proactive loop now (demo) |
 | POST | `/api/panic` | `{"lat":.., "lon":..}` |
-| POST | `/api/seed` | reseed demo history |
+| POST | `/api/onboard` | `{"last": "just_now|few_hours|this_morning|yesterday", "usual_times": ["morning"]}` |
+| POST | `/api/reset` | `{"confirm": "RESET"}` wipes all data |
 | POST | `/api/test-push` | send a test push notification |
 
 Auth: header `X-KWTS-Key` or `?key=` when `KWTS_ACCESS_KEY` is set.

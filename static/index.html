@@ -3,7 +3,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0f">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💩</text></svg>">
+<meta name="description" content="KWTS predicts when you'll need to take a shit, so you never get caught out.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KWTS">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="manifest" id="manifest" href="/manifest.json">
 <title>KWTS · Know When To Shit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -150,6 +157,23 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-220%);opacity:0;background:#1c1c26;border:1px solid var(--stroke);padding:12px 18px;border-radius:999px;font-size:14px;font-weight:500;z-index:40;transition:transform .45s var(--ease);box-shadow:0 20px 40px -20px #000;max-width:92vw;text-align:center}
 .toast.on{transform:translate(-50%,0);opacity:1}
 .foot{text-align:center;color:var(--faint);font-size:12px;margin-top:30px}
+
+.state{animation:rise .5s var(--ease) both}
+.onb h2{font-size:clamp(26px,6vw,34px);letter-spacing:-.03em;line-height:1.15;margin:6px 0 8px}
+.onb p.lead{color:var(--mute);font-size:15px;margin:0 0 22px;line-height:1.5}
+.steps-dots{display:flex;gap:6px;margin-bottom:18px}.steps-dots i{width:22px;height:5px;border-radius:9px;background:rgba(255,255,255,.12)}.steps-dots i.on{background:var(--grad)}
+.big-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big-opt{padding:18px 16px;border-radius:18px;background:rgba(255,255,255,.045);border:1px solid var(--stroke);text-align:left;transition:.2s var(--ease)}
+.big-opt:hover{background:rgba(255,255,255,.08);transform:translateY(-2px)}.big-opt.sel{background:rgba(255,138,61,.12);border-color:rgba(255,138,61,.5)}
+.big-opt .e{font-size:24px;display:block;margin-bottom:10px}.big-opt b{font-size:15px;font-weight:600;display:block}.big-opt span{font-size:12.5px;color:var(--mute)}
+.linkbtn{color:var(--mute);font-size:13.5px;font-weight:600;margin-top:16px;padding:8px 0}
+.learn-meta{display:grid;gap:10px;margin-top:18px}
+.meta{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;background:rgba(255,255,255,.035)}
+.meta .tl-ic{width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.06);display:grid;place-items:center;font-size:17px;flex:none}
+.meta b{font-size:14px;font-weight:600;display:block}.meta span{font-size:12.5px;color:var(--mute)}
+.basis{text-align:center;font-size:12px;color:var(--faint);margin-top:14px}
+textarea.field{resize:none;height:84px;line-height:1.45}
+.inst{font-size:14px;color:var(--mute);line-height:1.55}
 </style></head>
 <body>
 <div class="wrap">
@@ -159,33 +183,72 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   </nav>
 
   <div class="grid">
-    <section class="card hero">
-      <div class="hero-top"><span class="eyebrow" id="greet">Today's gut forecast</span><span class="pill" id="pill"><i></i><span>Reading your gut…</span></span></div>
-      <div class="gauge">
-        <svg viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ff3d77"/></linearGradient></defs>
-          <circle class="track" cx="100" cy="100" r="86" fill="none" stroke-width="14"/>
-          <circle class="val" id="arc" cx="100" cy="100" r="86" fill="none" stroke="url(#g)" stroke-width="14" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35"/></svg>
-        <div class="center"><div class="pct"><span id="pct">0</span><sup>%</sup></div><div class="sub" id="pctlbl">chance in the next hour</div></div>
+    <section class="card hero" id="hero">
+      <!-- onboarding -->
+      <div id="st-new" class="state onb" hidden>
+        <div class="steps-dots"><i class="on" id="d1"></i><i id="d2"></i></div>
+        <div id="ob1">
+          <h2>When did you last take a shit?</h2>
+          <p class="lead">KWTS learns your rhythm from your own logs. No guesses, no fake data. Let's start with the basics.</p>
+          <div class="big-opts">
+            <button class="big-opt" data-v="just_now"><span class="e">🚽</span><b>Just now</b><span>Fresh off the throne</span></button>
+            <button class="big-opt" data-v="few_hours"><span class="e">⏱️</span><b>1-3 hours ago</b><span>Still glowing</span></button>
+            <button class="big-opt" data-v="this_morning"><span class="e">🌅</span><b>This morning</b><span>Morning ritual</span></button>
+            <button class="big-opt" data-v="yesterday"><span class="e">📅</span><b>Yesterday</b><span>It's been a while</span></button>
+          </div>
+          <button class="linkbtn" data-v="" id="ob-skip1">I don't remember →</button>
+        </div>
+        <div id="ob2" hidden>
+          <h2>When do you usually go?</h2>
+          <p class="lead">Optional. Pick any that fit and KWTS gets smarter faster.</p>
+          <div class="chipsel" id="usual"><button data-v="morning">🌅 Morning</button><button data-v="midday">☀️ Midday</button><button data-v="evening">🌆 Evening</button><button data-v="night">🌙 Night</button></div>
+          <button class="cta" onclick="finishOnb()">Start tracking</button>
+          <button class="ghost" onclick="finishOnb(true)">No real pattern, skip</button>
+        </div>
       </div>
-      <div class="seg" id="seg"><button class="on" data-k="p_next_1h" data-l="in the next hour">1 hr</button><button data-k="p_next_3h" data-l="in the next 3 hours">3 hr</button><button data-k="p_next_24h" data-l="in the next 24 hours">24 hr</button></div>
-      <p class="headline" id="headline">&nbsp;</p>
-      <div class="stats">
-        <div class="stat"><b id="eta">–</b><span>Best guess</span></div>
-        <div class="stat"><b id="since">–</b><span>Since last</span></div>
-        <div class="stat"><b id="front">–</b><span>Expected type</span></div>
+
+      <!-- learning -->
+      <div id="st-learn" class="state" hidden>
+        <div class="hero-top"><span class="eyebrow">Learning your gut</span><span class="pill" style="color:#a99bff"><i></i><span>Early days</span></span></div>
+        <div class="gauge">
+          <svg viewBox="0 0 200 200"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a99bff"/><stop offset="1" stop-color="#ff3d77"/></linearGradient></defs>
+            <circle class="track" cx="100" cy="100" r="86" fill="none" stroke-width="14"/>
+            <circle class="val" id="arc2" cx="100" cy="100" r="86" fill="none" stroke="url(#g2)" stroke-width="14" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35"/></svg>
+          <div class="center"><div class="pct" style="font-size:clamp(46px,12vw,62px)"><span id="lcount">0</span><sup id="lneed">/5</sup></div><div class="sub">shits logged</div></div>
+        </div>
+        <p class="headline" id="lhead">&nbsp;</p>
+        <div class="learn-meta" id="lmeta"></div>
+        <button class="cta" style="margin-top:18px" onclick="chat('When will I need to shit next?')">Get an early read</button>
+        <div class="basis">Forecasts use only what you log. No averages from strangers.</div>
       </div>
-      <div class="chart" id="chart"></div><div class="chart-l" id="chartl"></div>
+
+      <!-- ready -->
+      <div id="st-ready" class="state" hidden>
+        <div class="hero-top"><span class="eyebrow" id="greet">Your shit forecast</span><span class="pill" id="pill"><i></i><span>…</span></span></div>
+        <div class="gauge">
+          <svg viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ff3d77"/></linearGradient></defs>
+            <circle class="track" cx="100" cy="100" r="86" fill="none" stroke-width="14"/>
+            <circle class="val" id="arc" cx="100" cy="100" r="86" fill="none" stroke="url(#g)" stroke-width="14" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35"/></svg>
+          <div class="center"><div class="pct"><span id="pct">0</span><sup>%</sup></div><div class="sub" id="pctlbl">chance in the next hour</div></div>
+        </div>
+        <div class="seg" id="seg"><button class="on" data-k="p_next_1h" data-l="in the next hour">1 hr</button><button data-k="p_next_3h" data-l="in the next 3 hours">3 hr</button><button data-k="p_next_24h" data-l="in the next 24 hours">24 hr</button></div>
+        <p class="headline" id="headline">&nbsp;</p>
+        <div class="stats">
+          <div class="stat"><b id="eta">–</b><span>Best guess</span></div>
+          <div class="stat"><b id="since">–</b><span>Since last</span></div>
+          <div class="stat"><b id="front">–</b><span>Expected type</span></div>
+        </div>
+        <div class="chart" id="chart"></div><div class="chart-l" id="chartl"></div>
+        <div class="basis" id="basis"></div>
+      </div>
     </section>
 
     <section class="card" style="animation-delay:.05s">
-      <h3>Quick log</h3>
-      <div class="actions">
-        <button class="act primary" onclick="openSheet('went')"><span class="ic">🚽</span>I just went</button>
-        <button class="act" onclick="quick('coffee','Coffee')"><span class="ic">☕</span>Coffee</button>
-        <button class="act" onclick="openSheet('ate')"><span class="ic">🍔</span>Ate</button>
-        <button class="act" onclick="quick('water','Water')"><span class="ic">💧</span>Water</button>
-        <button class="act" onclick="quick('spicy','Something spicy')"><span class="ic">🌶️</span>Spicy</button>
-        <button class="act" style="grid-column:span 2;flex-direction:row;justify-content:center;gap:12px" onclick="openSheet('leave')"><span class="ic" style="width:40px;height:40px">🚪</span>Leaving soon</button>
+      <h3>Log</h3>
+      <div class="actions" style="grid-template-columns:1fr 1fr">
+        <button class="act primary" onclick="openSheet('went')"><span class="ic">🚽</span>I just took a shit</button>
+        <button class="act" onclick="openSheet('ate')"><span class="ic">🍽️</span>Ate or drank</button>
+        <button class="act" onclick="openSheet('leave')"><span class="ic">🚪</span>Leaving soon</button>
       </div>
       <button class="panic" onclick="panic()">🆘 Emergency, I need a toilet now</button>
     </section>
@@ -193,122 +256,157 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <section class="card chat" style="animation-delay:.1s">
       <h3>Ask KWTS</h3>
       <div class="msgs" id="msgs"></div>
-      <div class="sugg" id="sugg">
-        <button>When's my next one?</button><button>Leaving for a 2 hour meeting. Safe?</button><button>Had 2 coffees and a burrito</button><button>Show my badges</button>
-      </div>
-      <form class="composer" onsubmit="send(event)"><input id="inp" placeholder="Tell KWTS what you ate, or where you're going…" autocomplete="off"><button class="send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+      <div class="sugg" id="sugg"><button>When's my next shit?</button><button>Safe to leave for 2 hours?</button><button>What's my pattern?</button><button>How am I doing?</button></div>
+      <form class="composer" onsubmit="send(event)"><input id="inp" placeholder="Ask anything, or tell KWTS what you ate…" autocomplete="off"><button class="send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
     </section>
 
-    <section class="card" style="animation-delay:.15s"><h3>Recent activity</h3><div class="tl" id="tl"></div></section>
-    <section class="card" style="animation-delay:.2s"><h3><span>Achievements</span><span class="streak" id="streak">🔥 0 day streak</span></h3><div class="badges" id="badges"></div></section>
+    <section class="card" style="animation-delay:.15s"><h3><span>Achievements</span><span class="streak" id="streak">🔥 0 day streak</span></h3><div class="badges" id="badges"></div></section>
   </div>
   <div class="foot">Your gut, forecast like the weather. Not medical advice.</div>
 </div>
 
 <div class="scrim" id="scrim" onclick="closeSheet()"></div>
 
-<div class="sheet" id="sh-went"><div class="grab"></div><h2>Touchdown 🎉</h2><p class="d">How did it go? Pick the closest match.</p><div class="opts" id="bristol"></div></div>
+<div class="sheet" id="sh-went"><div class="grab"></div><h2>Nice. How was it?</h2><p class="d">Pick the closest match. It sharpens your forecast.</p><div class="opts" id="bristol"></div></div>
 
-<div class="sheet" id="sh-ate"><div class="grab"></div><h2>What did you eat?</h2><p class="d">KWTS factors meals into your forecast.</p>
-  <div class="chipsel" id="foods"><button>🌮 Tacos</button><button>🌯 Burrito</button><button>🍕 Pizza</button><button>🍝 Pasta</button><button>🍔 Burger</button><button>🍛 Curry</button><button>🥗 Salad</button></div>
-  <input class="field" id="food" placeholder="Or type it in…"><div class="chipsel" id="size"><button data-v="small">Light</button><button data-v="medium" class="sel">Normal</button><button data-v="large">Big</button></div>
-  <button class="cta" onclick="ate()">Log meal</button><button class="ghost" onclick="closeSheet()">Cancel</button></div>
+<div class="sheet" id="sh-ate"><div class="grab"></div><h2>What did you have?</h2><p class="d">Type it in your own words. KWTS factors it into your forecast.</p>
+  <textarea class="field" id="food" placeholder="e.g. two cups of coffee and a big lunch"></textarea>
+  <div class="chipsel" id="kind"><button data-k="meal" data-s="medium" class="sel">🍽️ Meal</button><button data-k="meal" data-s="large">🍖 Heavy meal</button><button data-k="spicy" data-s="medium">🌶️ Spicy</button><button data-k="coffee" data-s="medium">☕ Coffee</button><button data-k="water" data-s="medium">💧 Water</button><button data-k="other" data-s="small">🍪 Snack</button><button data-k="other" data-s="medium">🍺 Alcohol</button></div>
+  <button class="cta" onclick="ate()">Log it</button><button class="ghost" onclick="closeSheet()">Cancel</button></div>
 
-<div class="sheet" id="sh-leave"><div class="grab"></div><h2>Heading out?</h2><p class="d">KWTS will tell you if it's safe to leave or if you should go first.</p>
+<div class="sheet" id="sh-leave"><div class="grab"></div><h2>Heading out?</h2><p class="d">KWTS checks whether you should shit before you go.</p>
   <div class="chipsel" id="hours"><button data-v="0.5">30 min</button><button data-v="1">1 hr</button><button data-v="2" class="sel">2 hrs</button><button data-v="3">3 hrs</button><button data-v="5">5 hrs</button><button data-v="8">All day</button></div>
   <button class="cta" onclick="leave()">Check if it's safe</button><button class="ghost" onclick="closeSheet()">Cancel</button></div>
 
-<div class="sheet menu" id="sh-menu"><div class="grab"></div><h2>Settings</h2><p class="d">Demo and notification tools.</p>
+<div class="sheet menu" id="sh-menu"><div class="grab"></div><h2>Settings</h2><p class="d">Notifications and your data.</p>
   <div class="opts">
+    <button class="opt" onclick="install()"><span class="n">📲</span><div><b>Install on your phone</b><span>Add KWTS to your home screen</span></div></button>
     <button class="opt" onclick="testPush()"><span class="n">🔔</span><div><b>Send a test notification</b><span>Check that alerts reach your phone</span></div></button>
-    <button class="opt" onclick="runCheck()"><span class="n">📡</span><div><b>Run a forecast check now</b><span>Let KWTS decide whether to alert you</span></div></button>
-    <button class="opt" onclick="reseed()"><span class="n">🧪</span><div><b>Load demo history</b><span>Replaces your data with 14 sample days</span></div></button>
+    <button class="opt" onclick="runCheck()"><span class="n">📡</span><div><b>Check my forecast now</b><span>KWTS decides whether to alert you</span></div></button>
+    <button class="opt" onclick="openSheet('reset')"><span class="n">🗑️</span><div><b>Erase all my data</b><span>Start over from scratch</span></div></button>
   </div><p class="d" id="about" style="margin:16px 0 0;font-size:12px"></p></div>
+
+<div class="sheet" id="sh-reset"><div class="grab"></div><h2>Erase everything?</h2><p class="d">All your logs, chats and badges will be deleted. This can't be undone.</p>
+  <button class="cta" style="background:#ff4d4d" onclick="resetAll()">Erase all data</button><button class="ghost" onclick="closeSheet()">Keep my data</button></div>
+
+<div class="sheet" id="sh-install"><div class="grab"></div><h2>Install KWTS</h2>
+  <p class="inst"><b>iPhone:</b> tap the Share button in Safari, then <b>Add to Home Screen</b>.<br><b>Android:</b> tap the ⋮ menu in Chrome, then <b>Install app</b>.<br><br>It opens full-screen like a normal app, and your data stays synced.</p>
+  <button class="cta" onclick="closeSheet()">Got it</button></div>
 
 <div class="panicv" id="panicv"></div>
 <div class="toast" id="toast"></div>
 
 <script>
 const KEYQ=new URLSearchParams(location.search).get('key'); if(KEYQ){localStorage.kwtsKey=KEYQ;history.replaceState(null,'',location.pathname)}
-const H=()=>({'Content-Type':'application/json','X-KWTS-Key':localStorage.kwtsKey||''});
+const KEY=localStorage.kwtsKey||'';
+if(KEY) document.getElementById('manifest').href='/manifest.json?key='+encodeURIComponent(KEY);
+if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+let deferredInstall=null; addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+const H=()=>({'Content-Type':'application/json','X-KWTS-Key':KEY});
 const get=u=>fetch(u,{headers:H()}).then(r=>r.json());
 const post=(u,b)=>fetch(u,{method:'POST',headers:H(),body:JSON.stringify(b||{})}).then(r=>r.json());
 const $=id=>document.getElementById(id);
 const BRISTOL=[[1,'Rabbit pellets','Hard, separate lumps'],[2,'Lumpy log','Firm but lumpy'],[3,'Cracked log','Firm with cracks'],[4,'The golden snake','Smooth and perfect'],[5,'Soft nuggets','Soft with clear edges'],[6,'Mudslide','Mushy, ragged edges'],[7,'Liquid chaos','Entirely liquid']];
 const TONE={1:['#ff5b5b','Imminent'],2:['#ff8a3d','High chance'],3:['#ffc145','Rumbling'],4:['#7bdc8a','Low chance'],5:['#4fd1a5','All clear']};
-const KIND={coffee:['☕','Coffee'],meal:['🍔','Meal'],spicy:['🌶️','Spicy food'],water:['💧','Water'],other:['🍽️','Snack']};
+const KIND={coffee:'☕',meal:'🍽️',spicy:'🌶️',water:'💧',other:'🍪'};
 const BADGE={first_blood:'🚀',iron_colon:'🛡️',clockwork:'⏱️',golden_snake:'🏆',coffee_rocket:'☕',night_shift:'🌙',early_bird:'🌅',double_tap:'⚡',ring_of_fire:'🔥'};
-let S=null,segK='p_next_1h',segL='in the next hour';
+let S=null,segK='p_next_1h',segL='in the next hour',greeted=false;
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
-function ago(iso){const m=Math.round((Date.now()-new Date(iso))/60000);if(m<1)return'just now';if(m<60)return m+'m ago';const h=Math.round(m/60);if(h<24)return h+'h ago';return Math.round(h/24)+'d ago'}
-function clean(t){return (t||'')}
 function animateNum(el,to){const from=+el.textContent||0,t0=performance.now();const f=n=>{const p=Math.min(1,(n-t0)/900),e=1-Math.pow(1-p,3);el.textContent=Math.round(from+(to-from)*e);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function ago(h){if(h==null)return'';if(h<1)return Math.max(1,Math.round(h*60))+' min ago';if(h<24)return Math.round(h)+'h ago';return Math.round(h/24)+'d ago'}
+function show(id){['st-new','st-learn','st-ready'].forEach(x=>$(x).hidden=(x!==id))}
 
 function setGauge(){if(!S)return;const p=S.forecast[segK]||0;$('arc').style.strokeDashoffset=540.35*(1-p);animateNum($('pct'),Math.round(p*100));$('pctlbl').textContent='chance '+segL}
 document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#seg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');segK=b.dataset.k;segL=b.dataset.l;setGauge()});
-
-function headline(f){const d=f.threat_level.defcon,eta=clean(f.median_eta);
-  return {1:`Landfall is imminent. Find a toilet before ${clean(f.landfall_most_likely)}.`,2:`Storm building. Odds are you'll need to go by ${eta}.`,
-  3:`A few rumblings on the radar. Most likely around ${eta}.`,4:`Mostly calm. Next window looks like ${eta}.`,5:`All clear. Your gut is on vacation until about ${eta}.`}[d]}
+function headline(f){const d=f.threat_level.defcon,eta=f.median_eta;
+  return {1:`Shit is imminent. Find a toilet before ${f.landfall_most_likely}.`,2:`Pressure's building. You'll likely need to go by ${eta}.`,
+  3:`A few rumblings. Most likely around ${eta}.`,4:`Mostly calm. Next window looks like ${eta}.`,5:`All clear. Your ass is off duty until about ${eta}.`}[d]}
 
 async function refresh(){
-  const s=await get('/api/status'); if(s.error){toast('Open the link with your access key');return}
-  S=s;const f=s.forecast,d=f.threat_level.defcon,[c,l]=TONE[d];
-  $('pill').style.color=c;$('pill').querySelector('span').textContent=l;
-  const h=new Date().getHours();$('greet').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+' · Gut forecast';
-  $('headline').textContent=headline(f);setGauge();
-  const tm=/tomorrow/.test(f.median_eta);$('eta').textContent=f.median_eta.replace(/ tomorrow.*/,'').replace(/ (AM|PM)/,m=>m.toLowerCase());$('eta').nextElementSibling.textContent=tm?'Best guess · tmrw':'Best guess';
-  $('since').textContent=f.hours_since_last==null?'–':(f.hours_since_last<1?Math.round(f.hours_since_last*60)+'m':Math.round(f.hours_since_last)+'h');
-  $('front').textContent='Type '+f.expected_bristol;
-  const mx=Math.max(...f.hourly.map(x=>x.p),.01),top=Math.max(...f.hourly.map(x=>x.p));
-  $('chart').innerHTML=f.hourly.map(x=>`<div class="${x.p===top&&x.p>0.05?'hot':''}" style="height:${Math.max(6,x.p/mx*100)}%"></div>`).join('');
-  $('chartl').innerHTML=f.hourly.map((x,i)=>`<span>${i%3==0?x.hour.replace(' ','').toLowerCase():''}</span>`).join('');
-  const items=[...s.history.drops.map(x=>({iso:x.iso,ic:'🚽',t:`Went · Type ${x.bristol}`,s:x.type})),...s.history.intake.map(x=>({iso:x.iso,ic:(KIND[x.kind]||KIND.other)[0],t:(KIND[x.kind]||KIND.other)[1],s:x.what||''}))].sort((a,b)=>new Date(b.iso)-new Date(a.iso)).slice(0,7);
-  $('tl').innerHTML=items.length?items.map(x=>`<div class="tl-i"><div class="tl-ic">${x.ic}</div><div class="tl-t"><b>${x.t}</b><span>${x.s}</span></div><div class="tl-w">${ago(x.iso)}</div></div>`).join(''):'<div class="empty">Nothing logged yet.</div>';
+  const s=await get('/api/status'); if(s.error){toast('Open your personal link (with ?key=) to sign in');return}
+  S=s;const st=s.stage,f=s.forecast;
+  if(st.stage==='new'&&!st.onboarded){show('st-new')}
+  else if(st.stage!=='ready'){show('st-learn');
+    $('lcount').textContent=st.logs;$('lneed').textContent='/'+st.needed;$('arc2').style.strokeDashoffset=540.35*(1-Math.min(1,st.logs/st.needed));
+    const left=st.needed-st.logs;
+    $('lhead').textContent=st.logs===0?`Log your next shit and KWTS starts learning your rhythm.`:`${left} more ${left===1?'shit':'shits'} and your full forecast unlocks.`;
+    const meta=[];
+    if(st.last)meta.push(['🚽','Last shit',`${st.last} · ${ago(st.hours_since_last)}`]);
+    (f.active_triggers||[]).forEach(t=>meta.push([KIND[t.kind]||'🍽️',t.what||t.kind,`Logged ${t.logged} · usually kicks in around ${t.reflex_peak}`]));
+    if(st.usual_times&&st.usual_times.length)meta.push(['🕒','Usually goes',st.usual_times.join(', ')]);
+    $('lmeta').innerHTML=meta.map(m=>`<div class="meta"><div class="tl-ic">${m[0]}</div><div><b>${esc(m[1])}</b><span>${esc(m[2])}</span></div></div>`).join('');
+  } else {show('st-ready');
+    const d=f.threat_level.defcon,[c,l]=TONE[d];$('pill').style.color=c;$('pill').querySelector('span').textContent=l;
+    const h=new Date().getHours();$('greet').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+' · Shit forecast';
+    $('headline').textContent=headline(f);setGauge();
+    const tm=/tomorrow/.test(f.median_eta);$('eta').textContent=f.median_eta.replace(/ tomorrow.*/,'').replace(/ (AM|PM)/,m=>m.toLowerCase());$('eta').nextElementSibling.textContent=tm?'Best guess · tmrw':'Best guess';
+    $('since').textContent=f.hours_since_last==null?'–':(f.hours_since_last<1?Math.round(f.hours_since_last*60)+'m':Math.round(f.hours_since_last)+'h');
+    $('front').textContent='Type '+f.expected_bristol;
+    const mx=Math.max(...f.hourly.map(x=>x.p),.01),top=Math.max(...f.hourly.map(x=>x.p));
+    $('chart').innerHTML=f.hourly.map(x=>`<div class="${x.p===top&&x.p>0.05?'hot':''}" style="height:${Math.max(6,x.p/mx*100)}%"></div>`).join('');
+    $('chartl').innerHTML=f.hourly.map((x,i)=>`<span>${i%3==0?x.hour.replace(' ','').toLowerCase():''}</span>`).join('');
+    $('basis').textContent=`Based only on your ${f.based_on_logs} logged shits.`;
+  }
   const a=s.achievements;$('streak').textContent=`🔥 ${a.current_daily_streak} day streak`;
   $('badges').innerHTML=a.unlocked.map(x=>`<div class="badge" title="${x.desc}"><div class="md">${BADGE[x.id]||'🏅'}</div><b>${x.name}</b></div>`).join('')+a.locked.map(x=>`<div class="badge locked" title="${x.desc}"><div class="md">${BADGE[x.id]||'🏅'}</div><b>${x.name}</b></div>`).join('');
-  $('about').textContent=s.push.ntfy_topic?`Alerts go to ntfy topic “${s.push.ntfy_topic}”.`:'Push alerts are not configured.';
+  $('about').textContent=s.push.ntfy_topic?`Phone alerts: install the free ntfy app and subscribe to “${s.push.ntfy_topic}”.`:'Phone alerts are not set up.';
+  if(!greeted){greeted=true;hello(st)}
 }
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+/* onboarding */
+let obLast=null;
+document.querySelectorAll('#ob1 .big-opt, #ob-skip1').forEach(b=>b.onclick=()=>{obLast=b.dataset.v||null;$('ob1').hidden=true;$('ob2').hidden=false;$('d2').classList.add('on')});
+document.querySelectorAll('#usual button').forEach(b=>b.onclick=()=>b.classList.toggle('sel'));
+async function finishOnb(skip){const u=skip?[]:[...document.querySelectorAll('#usual .sel')].map(b=>b.dataset.v);
+  await post('/api/onboard',{last:obLast,usual_times:u});$('msgs').innerHTML='';greeted=false;await refresh();toast("You're set. KWTS is learning.")}
 
 /* chat */
+function focusChat(){$('msgs').closest('.card').scrollIntoView({behavior:'smooth',block:'center'})}
 function bubble(cls,text){const m=$('msgs');let el;
   if(cls==='ai'){el=document.createElement('div');el.className='ai-row';el.innerHTML='<div class="av">💩</div><div class="bub ai"></div>';el.lastChild.textContent=text}
   else{el=document.createElement('div');el.className='bub me';el.textContent=text}
   m.appendChild(el);m.scrollTop=m.scrollHeight;return el}
-const CHIP={log_drop:a=>'Logged a visit',log_intake:a=>'Logged '+((KIND[a.kind]||KIND.other)[1]).toLowerCase(),get_forecast:()=>'Checked forecast',check_departure:a=>'Ran trip check',schedule_departure:()=>'Scheduled reminder',get_history:()=>'Read history',get_achievements:()=>'Checked badges',send_push:()=>'Sent phone alert'};
-async function chat(t){bubble('me',t);const m=$('msgs');const ty=document.createElement('div');ty.className='ai-row';ty.innerHTML='<div class="av">💩</div><div class="bub ai typing"><i></i><i></i><i></i></div>';m.appendChild(ty);m.scrollTop=m.scrollHeight;
+function typing(){const m=$('msgs');const ty=document.createElement('div');ty.className='ai-row';ty.innerHTML='<div class="av">💩</div><div class="bub ai typing"><i></i><i></i><i></i></div>';m.appendChild(ty);m.scrollTop=m.scrollHeight;return ty}
+const CHIP={log_drop:a=>'Logged a shit',log_intake:a=>'Logged '+(a.description||a.kind||'food'),get_forecast:()=>'Checked forecast',check_departure:a=>'Ran trip check',schedule_departure:()=>'Set a reminder',get_history:()=>'Read your history',get_achievements:()=>'Checked badges',send_push:()=>'Sent phone alert'};
+async function chat(t){bubble('me',t);const ty=typing();
   let r;try{r=await post('/api/chat',{message:t})}catch(e){r={reply:'Lost connection. Try again in a sec.'}}ty.remove();
-  const tools=(r.tools||[]).filter(x=>CHIP[x.tool]);if(tools.length){const c=document.createElement('div');c.className='chips';c.innerHTML=[...new Set(tools.map(x=>CHIP[x.tool](x.args||{})))].map(x=>`<span class="chip">✓ ${x}</span>`).join('');m.appendChild(c)}
+  const tools=(r.tools||[]).filter(x=>CHIP[x.tool]);if(tools.length){const c=document.createElement('div');c.className='chips';c.innerHTML=[...new Set(tools.map(x=>CHIP[x.tool](x.args||{})))].map(x=>`<span class="chip">✓ ${esc(x)}</span>`).join('');$('msgs').appendChild(c)}
   bubble('ai',r.reply||'Something went wrong. Try again.');refresh()}
 function send(e){e.preventDefault();const v=$('inp').value.trim();if(!v)return;$('inp').value='';chat(v)}
 document.querySelectorAll('#sugg button').forEach(b=>b.onclick=()=>chat(b.textContent));
 
 /* sheets */
-let open=null;function openSheet(n){closeSheet(true);open=$('sh-'+n);$('scrim').classList.add('on');requestAnimationFrame(()=>open.classList.add('on'))}
+let open=null;function openSheet(n){closeSheet();open=$('sh-'+n);$('scrim').classList.add('on');requestAnimationFrame(()=>open.classList.add('on'))}
 function closeSheet(){if(open)open.classList.remove('on');$('scrim').classList.remove('on');open=null}
 $('bristol').innerHTML=BRISTOL.map(([n,t,d])=>`<button class="opt" onclick="went(${n})"><span class="n">${n}</span><div><b>${t}</b><span>${d}</span></div></button>`).join('');
-function pick(id){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');if(id==='foods')$('food').value=b.textContent.slice(2).trim()})}
-['foods','size','hours'].forEach(pick);
-async function went(n){closeSheet();const r=await post('/api/drop',{bristol:n});bubble('ai',r.say);if(r.result&&r.result.new_achievements&&r.result.new_achievements.length)toast('🏆 Unlocked: '+r.result.new_achievements.join(', '));else toast('Logged. Nice work.');refresh()}
-async function quick(k,label){toast(label+' logged');const r=await post('/api/intake',{kind:k,description:label.toLowerCase(),size:'medium'});bubble('ai',r.say);refresh()}
-function ate(){const f=$('food').value.trim()||'a meal';const sz=document.querySelector('#size .sel').dataset.v;closeSheet();$('food').value='';chat(`I just ate ${f}${sz==='large'?' (a big portion)':sz==='small'?' (a light portion)':''}`)}
-function leave(){const h=document.querySelector('#hours .sel').dataset.v;closeSheet();chat(`I'm leaving now for ${h==8?'the whole day':h<1?'30 minutes':h+' hours'}. Is it safe to go?`)}
-async function testPush(){closeSheet();const r=await post('/api/test-push');toast(r.sent&&r.sent.length?'Test notification sent':'No notification channel set up')}
-async function runCheck(){closeSheet();const r=await post('/api/tick',{force:true});(r.actions||[]).forEach(a=>bubble('ai','📲 '+a.message));toast('Forecast check complete');refresh()}
-async function reseed(){closeSheet();await post('/api/seed');$('msgs').innerHTML='';hello();toast('Demo history loaded');refresh()}
+function pick(id){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')})}
+['kind','hours'].forEach(pick);
+async function went(n){closeSheet();focusChat();bubble('me',`Just took a shit · type ${n}`);const ty=typing();const r=await post('/api/drop',{bristol:n});ty.remove();bubble('ai',r.say);
+  if(r.result&&r.result.new_achievements&&r.result.new_achievements.length)toast('🏆 Unlocked: '+r.result.new_achievements.join(', '));refresh()}
+async function ate(){const sel=document.querySelector('#kind .sel');const label=sel.textContent.slice(2).trim();const txt=$('food').value.trim();const desc=txt||label.toLowerCase();
+  closeSheet();focusChat();$('food').value='';bubble('me',txt?`Had: ${txt}`:`Had: ${label.toLowerCase()}`);const ty=typing();
+  const r=await post('/api/intake',{kind:sel.dataset.k,size:sel.dataset.s,description:desc});ty.remove();bubble('ai',r.say);refresh()}
+function leave(){const h=document.querySelector('#hours .sel').dataset.v;closeSheet();focusChat();chat(`I'm leaving now for ${h==8?'the whole day':h<1?'30 minutes':h+' hours'}. Should I shit first?`)}
+async function testPush(){closeSheet();const r=await post('/api/test-push');toast(r.sent&&r.sent.length?'Test notification sent':'Phone alerts are not set up')}
+async function runCheck(){closeSheet();const r=await post('/api/tick',{force:true});(r.actions||[]).forEach(a=>bubble('ai',a.message));toast((r.actions||[]).length?'Alert sent to your phone':'Nothing to report right now');refresh()}
+async function resetAll(){closeSheet();await post('/api/reset',{confirm:'RESET'});$('msgs').innerHTML='';greeted=false;$('ob1').hidden=false;$('ob2').hidden=true;$('d2').classList.remove('on');document.querySelectorAll('#usual .sel').forEach(b=>b.classList.remove('sel'));await refresh();toast('All data erased')}
+async function install(){if(deferredInstall){closeSheet();deferredInstall.prompt();deferredInstall=null}else openSheet('install')}
 
 /* panic */
 function panic(){const p=$('panicv');p.classList.add('on');p.innerHTML='<div class="siren">🆘</div><h1>Stay calm.</h1><p style="color:var(--mute)">Finding the nearest toilet…</p>';
   const go=async(lat,lon)=>{const r=await post('/api/panic',{lat,lon});
     p.innerHTML=`<div class="siren">🆘</div><h1>Emergency protocol</h1><p style="color:var(--mute);margin:0">Breathe. You've got this.</p>
     <div class="steps">${r.instructions.map((x,i)=>`<div><b>${i+1}.</b> ${x}</div>`).join('')}</div>
-    <div class="places">${r.toilets.map(t=>`<a target="_blank" href="${t.maps}">${t.name}<span>Directions →</span></a>`).join('')}<a target="_blank" href="${r.maps_search}">Search toilets near me<span>Open map →</span></a></div>
+    <div class="places">${r.toilets.map(t=>`<a target="_blank" href="${t.maps}">${esc(t.name)}<span>Directions →</span></a>`).join('')}<a target="_blank" href="${r.maps_search}">Search toilets near me<span>Open map →</span></a></div>
     <button class="cta" style="max-width:440px" onclick="$('panicv').classList.remove('on');openSheet('went')">I made it 🙏</button>
     <button class="ghost" style="max-width:440px" onclick="$('panicv').classList.remove('on')">False alarm</button>`};
   if(navigator.geolocation)navigator.geolocation.getCurrentPosition(x=>go(x.coords.latitude,x.coords.longitude),()=>go(),{timeout:6000});else go()}
 
-function hello(){bubble('ai',"Hi, I'm KWTS. Tell me what you eat and drink, and I'll tell you when you'll need a bathroom, and whether it's safe to leave the house.")}
-hello();refresh();setInterval(refresh,60000);
+function hello(st){const t=st.stage==='new'&&!st.onboarded?"Hey, I'm KWTS. I predict when you'll need to take a shit. Answer two quick questions up there and we're rolling."
+  :st.stage==='ready'?"Your shit forecast is live. Ask me anything, or tell me what you've eaten."
+  :"I'm still learning your shit schedule. Log every visit and everything you eat, and I'll get scary accurate.";bubble('ai',t)}
+refresh();setInterval(refresh,60000);
 </script>
 </body></html>

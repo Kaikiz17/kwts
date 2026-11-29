@@ -1,21 +1,16 @@
 # KWTS demo: 60-90s shot list
 
-Record on phone (screen record) or laptop. Deadpan delivery. Before recording: `POST /api/seed` (reseed link in UI) so the history looks good.
+Record on your phone from a clean install (Settings → Erase all my data first). Deadpan delivery.
 
-| # | Time | Shot | Line (voiceover or caption) |
+| # | Time | Shot | Line |
 |---|---|---|---|
-| 1 | 0-6s | Black screen, white text, then your face, serious | "Every year, millions of people leave the house… unprepared." |
-| 2 | 6-12s | Mission Control UI, DEFCON banner | "Introducing KWTS. Know When To Shit. An AI agent that forecasts your bowels." |
-| 3 | 12-22s | Tap ☕ Coffee, then "Ate something" → "three tacos and a burrito". Banner jumps to BROWN ALERT / DEFCON 1 | "Coffee logged. Tacos logged. The gastrocolic reflex has entered the chat." |
-| 4 | 22-35s | Type in chat: *"leaving for church for 3 hours, go or no-go?"*. Show tool chips `check_departure(...)` and the reply | Let the screen talk. The reply says something like "93% chance of in-flight emergency. GO NOW." |
-| 5 | 35-45s | Phone buzzes with ntfy push (use "force agent tick") | "It's not a chatbot. It watches. It runs on a Fly.io Sprite and pings me before my colon does." |
-| 6 | 45-55s | Tap 🚽 I just went → Bristol 4 → "The Golden Snake… the gods weep with joy." Banner drops to ALL CLEAR | "Touchdown confirmed." (salute) |
-| 7 | 55-65s | Hit 🆘 EMERGENCY. Red screen, clench protocol, nearest toilets | "And if all else fails… panic mode." |
-| 8 | 65-75s | Show the terminal: `sprite-env services list` + log line `brain: sprites-connector:ollama-cloud` | "Ollama Cloud is the brain, wired in through a Sprites connector. Built for #Hacksgiving." |
-| 9 | 75-80s | End card: "KWTS · Know When To Shit · @flydotio @ollama" | "Weird Uncle Award, I'm ready for you." |
+| 1 | 0-6s | Your face, serious | "Every day, millions of people leave the house… unprepared." |
+| 2 | 6-14s | Open KWTS from the home-screen icon (installed app). First-run screen: "When did you last take a shit?" | "So I built an AI that knows when I need to shit." |
+| 3 | 14-22s | Tap "This morning", pick "Morning", Start tracking → "Learning your gut" ring | "No fake data. It only learns from me." |
+| 4 | 22-35s | Ate or drank → type what you actually had (e.g. your real breakfast) → Coffee chip → Log it. Read the AI's roast out loud | Let the AI's reply be the punchline. |
+| 5 | 35-48s | Leaving soon → 2 hrs → Check if it's safe. Show the verdict and the "Sent phone alert" chip; phone buzzes with the ntfy alert | "It's not a chatbot. It watches, and it texts me before my ass does." |
+| 6 | 48-58s | I just took a shit → pick a type → AI reaction + badge toast | (salute) |
+| 7 | 58-68s | Emergency button → red protocol screen with nearest toilets | "And when it's too late… panic mode." |
+| 8 | 68-80s | Laptop: Sprite service + log line showing brain `sprites-connector:ollama-cloud` | "Runs on a Fly.io Sprite. Ollama Cloud is the brain, through a Sprites connector. #Hacksgiving" |
 
-Funny backup lines:
-- "Partly cloudy with a 40% chance of regret."
-- "Houston, we have a log."
-- "Your colon has signed the non-aggression pact."
-- "Extra-hot chili detected. The Ring of Fire arrives at 11 PM."
+Tip: use your real logs. The AI only jokes about what you actually logged, which is what makes it funny.

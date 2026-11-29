@@ -3,7 +3,7 @@
 **Project:** KWTS — Know When To Shit
 
 **One-liner (for the form):**
-KWTS is an autonomous "bowel meteorologist" agent on a Fly.io Sprite. It logs your drops (Bristol scale) and your coffee, tacos and extra-hot chili, forecasts your next landfall with a real statistical model, and uses Ollama Cloud through the Sprites connector to reason, call tools and push DEFCON-level "GO NOW before you leave the house" alerts to your phone, so you never get caught out in traffic again.
+KWTS is an autonomous "bowel meteorologist" agent on a Fly.io Sprite. It logs your drops (Bristol scale) and what you eat and drink, forecasts your next landfall with a real statistical model, and uses Ollama Cloud through the Sprites connector to reason, call tools and push DEFCON-level "GO NOW before you leave the house" alerts to your phone, so you never get caught out in traffic again.
 
 **Links:**
 - Code: https://github.com/<you>/kwts

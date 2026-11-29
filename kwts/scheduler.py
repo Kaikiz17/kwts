@@ -15,13 +15,13 @@ def tick(force=False):
     f = gut.forecast()
     now = gut.now()
     recently_went = f["hours_since_last"] is not None and f["hours_since_last"] < 1
+    ready = gut.stage()["stage"] == "ready"   # no unsolicited forecasts until we know the user's own pattern
 
     # 1. Incoming landfall alert
-    if (f["p_next_1h"] >= config.ALERT_THRESHOLD and not recently_went and not _alerted_recently("landfall", 90)) or force:
-        fb = (f"{int(f['p_next_1h']*100)}% chance of landfall within the hour. Most likely touchdown {f['landfall_most_likely']}. "
-              f"{f['threat_level']['label']}. Locate porcelain.")
+    if ((ready or f["active_triggers"]) and f["p_next_1h"] >= config.ALERT_THRESHOLD and not recently_went and not _alerted_recently("landfall", 90)) or (force and f["based_on_logs"]):
+        fb = f"{round(f['p_next_1h']*100)}% chance of a shit within the hour. Stay near a toilet."
         msg = brain.narrate("incoming-landfall alert", {k: f[k] for k in ("p_next_1h", "landfall_most_likely", "expected_bristol", "threat_level", "active_triggers")}, fb)
-        r = notify.push("🚨 KWTS: Landfall Warning", msg, priority=5, tags="rotating_light,poop")
+        r = notify.push("KWTS: shit incoming", msg, priority=5, tags="rotating_light,poop")
         gut.add_alert("landfall", msg); gut.kv_set("last_landfall", time.time())
         actions.append({"alert": "landfall", "message": msg, "push": r})
 
@@ -30,19 +30,18 @@ def tick(force=False):
         mins = (d["leave_at"] - now).total_seconds() / 60
         if mins <= 45:
             c = gut.check_departure(d["hours"], max(0, mins))
-            fb = f"Launch in {max(0,int(mins))} min ({d['hours']:g}h mission). {int(c['p_landfall_during_trip']*100)}% in-flight risk. {c['verdict']}"
+            fb = f"Leaving in {max(0,int(mins))} min: {round(c['p_landfall_during_trip']*100)}% chance of a shit emergency on the trip. Go before you go."
             msg = brain.narrate("pre-departure go/no-go briefing", c, fb)
-            r = notify.push("🚀 KWTS: Pre-Launch Briefing", msg, priority=4, tags="rocket")
+            r = notify.push("KWTS: before you leave", msg, priority=4, tags="rocket")
             gut.add_alert("departure", msg); gut.mark_departure_warned(d["id"])
             actions.append({"alert": "departure", "message": msg, "push": r})
 
     # 3. Morning gut weather report (once a day)
     today = now.date().isoformat()
-    if config.MORNING_HOUR <= now.hour < config.MORNING_HOUR + 4 and gut.kv_get("morning_report") != today:
-        fb = (f"Good morning. Today's gut weather: most likely landfall {f['landfall_most_likely']}, "
-              f"{int(f['p_next_3h']*100)}% chance within 3h, Bristol {f['expected_bristol']} expected. Plan accordingly.")
+    if ready and config.MORNING_HOUR <= now.hour < config.MORNING_HOUR + 4 and gut.kv_get("morning_report") != today:
+        fb = f"Morning. Best guess for today's first shit: {f['median_eta']}. Plan your day around your ass."
         msg = brain.narrate("morning gut weather report", {k: f[k] for k in ("landfall_most_likely", "window_80pct", "p_next_3h", "expected_bristol", "avg_interval_h")}, fb)
-        r = notify.push("☀️ KWTS Morning Gut Weather", msg, priority=3, tags="sunny")
+        r = notify.push("KWTS: morning shit forecast", msg, priority=3, tags="sunny")
         gut.add_alert("morning", msg); gut.kv_set("morning_report", today)
         actions.append({"alert": "morning", "message": msg, "push": r})
 

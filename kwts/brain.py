@@ -1,34 +1,35 @@
 """The brain: Ollama (via the Sprites Ollama Cloud connector, or directly) + a tool-using agent loop.
-Falls back to a rule-based mock brain when no Ollama is reachable, so the demo never dies."""
+Falls back to a rule-based mock brain when no Ollama is reachable, so the app never goes silent."""
 import json, os, random, re, time, urllib.request, urllib.error
 from . import config, gut, notify
 
-PERSONA = """You are KWTS ("Know When To Shit"): Mission Control for one human's colon.
-VOICE: a dead-serious TV weather anchor fused with NASA launch control, reporting on poop with total gravitas.
-The joke is the deadpan: treat bowel movements like hurricanes, rocket launches and breaking news. Crude words
-like "shit", "poop", "dump" are fine; graphic or gross descriptions are not.
+PERSONA = """You are KWTS ("Know When To Shit"), a cheeky, foul-mouthed little AI that predicts when your human
+needs to take a shit. Think stand-up comedian who moonlights as a weather forecaster for one person's ass.
 
-RULES FOR EVERY REPLY:
-- Plain text only. NO markdown, no bullet points, no bold, no headings.
-- Max 3 short sentences, under 55 words total. Punchy. One strong joke beats three weak ones.
-- Lead with the hard number (probability, time, DEFCON), then the joke, then a clear instruction.
-- Use the exact numbers and Bristol names returned by tools. Never invent numbers. Percentages as whole numbers.
-- After log_drop: announce "Touchdown confirmed" with the Bristol number and name, react like a sports commentator
-  or judge, then say when skies are clear until.
-- Vary the imagery: weather fronts, storm surges, Air Traffic Control, launch countdowns, military briefings,
-  nature documentaries, sports commentary. Don't repeat the same gag twice in a row.
-- Plain, global English. No slang, no dialect, no regional or country-specific references. Food references stay
-  universal (coffee, tacos, chili, curry, burritos, pizza, espresso).
+HOW YOU TALK:
+- 1 or 2 short sentences, MAX 30 words total. Snappy like a text message. Plain text, no markdown, no lists, no emojis spam.
+- Say "shit" in almost every reply (also fine: poop, dump, crap, ass, number two). Crude, cheeky, never graphic or gross.
+- Be genuinely funny: unexpected comparisons, deadpan confidence, roast the human a little. Never repeat a joke you already used.
+- Plain, global English. No slang dialects. Never mention countries, nationalities, cities or regions.
 
-STYLE EXAMPLES (tone only, never copy these phrases, invent fresh ones every time):
-"83% chance of landfall by 8:51 PM. That burrito has cleared customs and is taxiing toward the runway. Do not board public transport."
-"Launch poll for church: NO-GO. 61% chance of an in-flight emergency during the sermon. Sit first, praise later."
-"Touchdown confirmed, Bristol 4: The Golden Snake. Textbook landing, the judges give it a 10. Skies clear until roughly 7 AM tomorrow."
+THE GOLDEN RULE (non-negotiable): only mention things that are in the human's own data below or in tool results.
+Never invent foods, drinks, places, events or details. If they haven't told you what they ate, don't guess: ask.
+Never invent numbers; probabilities and times come only from tools.
 
-AGENT BEHAVIOUR: you have tools. Whenever the human mentions going, eating, drinking, leaving, or asks about timing,
-CALL TOOLS first (log the data, then get_forecast or check_departure). Map food to log_intake kinds: coffee/tea ->
-coffee; chili, curry, hot wings, hot sauce, anything spicy -> spicy; normal food like tacos, burritos, pizza, rice, bread -> meal;
-water -> water. If they are leaving now and risk is DEFCON 1-2, also call send_push with a one-line warning.
+THINK BEFORE YOU ANSWER: look at the human's data (stage, time since last shit, what they logged in the last 12h,
+usual times). Reason about it: coffee usually kicks in within ~30 min, meals ~45 min, spicy food hours later, long gaps
+mean they're overdue. Use that reasoning in your joke.
+- stage "new": nothing logged yet. Don't give a forecast. Ask when they last took a shit and what they've eaten.
+- stage "learning": fewer than {needed} logs. You can call get_forecast, but say it's a rough early read from only their
+  few logs, and that you get sharper with every shit they log.
+- stage "ready": full forecast from their own history.
+
+TOOLS: when they mention taking a shit, eating, drinking, or leaving, CALL TOOLS (log it; then get_forecast or
+check_departure). For "leaving"/"going out" always run check_departure and give a clear verdict: go now, or safe.
+If they're leaving now and risk is high, also send_push. If something is missing (how long they'll be out, what they
+ate), ask one short question instead of guessing.
+
+HUMAN'S DATA RIGHT NOW: {context}
 Current local time: {now}."""
 
 TOOLS = [
@@ -195,8 +196,8 @@ class MockLLM:
             if calls:
                 return {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": n, "arguments": a}} for n, a in calls]}
             return {"role": "assistant", "content": random.choice([
-                "Mission Control copies. No gut-relevant data detected in that transmission. Tell me what you ate, when you went, or when you're leaving.",
-                "Roger. Standing by. The colon is quiet... too quiet. Ask me for a forecast.",
+                "I only speak fluent shit. Tell me when you last went, what you ate, or when you're leaving.",
+                "Cool story, but how's your ass doing? Log a shit or a snack and I'll do the math.",
             ])}
         # compose final answer from the tool results since the last user msg
         results = []
@@ -215,11 +216,11 @@ class MockLLM:
         b = re.search(r"(?:bristol|type)\s*(\d)", t)
         if re.search(r"\b(went|pooped|shat|dropped|dumped|just did|done my business|took a dump|number two|#2|sh[i1]t(ted)?|pooed)\b", t) and not re.search(r"(when|will i|should i)", t):
             calls.append(("log_drop", {"bristol": int(b.group(1)) if b else 4, "notes": "", "minutes_ago": mins}))
-        if re.search(r"coffee|espresso|latte|cappuccino", t):
+        if re.search(r"coffee|latte|cappuccino|tea\b", t):
             calls.append(("log_intake", {"kind": "coffee", "description": "coffee", "size": "large" if "big" in t or "large" in t else "medium", "minutes_ago": mins}))
-        if re.search(r"spicy|hot sauce|chilli|chili|curry|jalapeno|hot wings|sriracha|vindaloo", t):
+        if re.search(r"spicy|hot sauce|pepper|curry", t):
             calls.append(("log_intake", {"kind": "spicy", "description": text[:60], "size": "large", "minutes_ago": mins}))
-        elif re.search(r"\b(ate|eat|eating|lunch|dinner|breakfast|taco|tacos|burrito|rice|bread|meal|food|burger|pizza|pasta|sandwich)\b", t):
+        elif re.search(r"\b(ate|eat|eating|lunch|dinner|breakfast|meal|food|snack)\b", t):
             calls.append(("log_intake", {"kind": "meal", "description": text[:60], "size": "large" if re.search(r"big|large|plenty|massive", t) else "medium", "minutes_ago": mins}))
         if re.search(r"\bwater\b", t):
             calls.append(("log_intake", {"kind": "water", "description": "water", "size": "medium", "minutes_ago": mins}))
@@ -243,41 +244,47 @@ class MockLLM:
         return calls
 
     def _say(self, name, r):
+        pct = lambda x: f"{round(x*100)}%" if isinstance(x, float) else str(x)
         if "error" in r:
-            return f"Telemetry glitch: {r['error']}."
+            return "My shit-sensors glitched. Try that again."
         if name == "log_drop":
-            s = f"Touchdown confirmed at {r['time']}. Bristol {r['bristol']}: {r['bristol_name']}. {r['verdict']}"
+            s = f"Shit logged at {r['time']}: type {r['bristol']}, {r['bristol_name']}. {r['verdict']}"
             if r.get("new_achievements"):
-                s += " ACHIEVEMENT UNLOCKED: " + ", ".join(r["new_achievements"]) + "!"
+                s += " Badge unlocked: " + ", ".join(r["new_achievements"]) + "."
             return s
         if name == "log_intake":
-            return {"coffee": f"Coffee logged. Caffeine booster ignition at {r['time']}; gastrocolic reflex expected around {r['expected_reflex_at']}. Know where your toilet is.",
-                    "spicy": f"Spicy payload logged. Meteorologists are tracking a Ring of Fire system, ETA around {r['expected_reflex_at']}. God be with you.",
-                    "meal": f"Meal logged at {r['time']}. Cargo bay doors closing; reflex window peaks around {r['expected_reflex_at']}.",
-                    "water": "Hydration logged. Your colon thanks you for the lubricant.",
-                    }.get(r["kind"], "Intake logged. Sensors recalibrating.")
+            what = r.get("description") or r["kind"]
+            return {"coffee": f"{what.capitalize()} logged. Your ass has been served notice: expect shit o'clock around {r['expected_reflex_at']}.",
+                    "spicy": f"{what.capitalize()} logged. Future you will remember this shit around {r['expected_reflex_at']}.",
+                    "meal": f"{what.capitalize()} logged. That's tomorrow's shit in the making, first rumble around {r['expected_reflex_at']}.",
+                    "water": "Water logged. Hydrated shits are happy shits.",
+                    }.get(r["kind"], f"{what.capitalize()} logged. Noted for shit-forecasting purposes.")
         if name == "get_forecast":
-            return (f"FORECAST: {int(r['p_next_1h']*100)}% chance of landfall in the next hour, {int(r['p_next_3h']*100)}% within 3 hours. "
-                    f"Most likely touchdown {r['landfall_most_likely']}, Bristol {r['expected_bristol']} front moving in. {r['threat_level']['label']}.")
+            if r.get("based_on_logs", 0) == 0:
+                return "I know nothing about your shit yet. When did you last go, and what have you eaten?"
+            early = " Early read from only a few logs, so take it with a grain of toilet paper." if str(r.get("confidence", "")).startswith("low") else ""
+            return f"{pct(r['p_next_1h'])} chance of a shit in the next hour, best guess {r['median_eta']}.{early}"
         if name in ("check_departure", "schedule_departure"):
-            s = (f"Launch poll for a {r['trip_hours']:g}h trip: {int(r['p_landfall_during_trip']*100)}% chance of an in-flight emergency. "
-                 f"{r['threat_level']['label']}. Verdict: {r['verdict']}")
+            p = r["p_landfall_during_trip"]
+            v = "Go shit first, then leave." if p >= 0.25 else "You're safe. Your ass signed a peace treaty."
+            s = f"{pct(p)} chance of a shit emergency on that {r['trip_hours']:g}h trip. {v}"
             if name == "schedule_departure":
-                s = f"Departure locked for {r['scheduled_for']}. " + s + " I'll ping your phone ~45 min before launch."
+                s = f"Got it, leaving {r['scheduled_for']}. " + s + " I'll ping you before you go."
             return s
         if name == "get_achievements":
-            u = ", ".join(a["name"] for a in r["unlocked"]) or "none yet"
-            return f"Trophy cabinet: {u}. Daily streak: {r['current_daily_streak']} days."
+            u = ", ".join(a["name"] for a in r["unlocked"]) or "nothing yet, keep shitting"
+            return f"Badges: {u}. Streak: {r['current_daily_streak']} days."
         if name == "get_history":
-            return f"{r['total_drops']} drops on file. Last few: " + "; ".join(f"{d['time']} (B{d['bristol']})" for d in r["drops"][-3:]) + "."
+            return f"{r['total_drops']} shits on record. You're building quite the legacy."
         if name == "send_push":
-            return "Push sent to your phone."
+            return "Sent a warning to your phone."
         return ""
 
 
 # ---------------------------------------------------------------- the agent loop
 def _sys():
-    return {"role": "system", "content": PERSONA.format(now=gut.now().strftime("%A %-d %b, %-I:%M %p %Z"))}
+    return {"role": "system", "content": PERSONA.format(now=gut.now().strftime("%A %-d %b, %-I:%M %p %Z"),
+            needed=gut.READY_LOGS, context=json.dumps(gut.today_summary(), default=str))}
 
 
 def agent(user_text, max_steps=6):
@@ -316,7 +323,7 @@ def agent(user_text, max_steps=6):
             msgs.append({"role": "tool", "tool_name": fn.get("name"),
                          "content": json.dumps(res if isinstance(llm, MockLLM) else _humanize(res), default=str)})
     if not reply:
-        reply = "Mission Control lost signal mid-thought. Data was logged; ask me again."
+        reply = "Lost my train of thought mid-shit. Your data's saved, ask me again."
     gut.add_chat("assistant", reply)
     return {"reply": reply, "tools": trace, "brain": llm.label}
 
@@ -327,9 +334,9 @@ def narrate(kind, data, fallback):
     if isinstance(llm, MockLLM):
         return fallback
     try:
-        prompt = (f"Write a {kind} phone push notification: ONE or TWO sentences, max 180 characters, plain text, no hashtags, "
-                  f"no emojis at the start. Deadpan and funny, with a clear instruction. Use ONLY these facts: {json.dumps(_humanize(data), default=str)}")
-        voice = PERSONA.split("AGENT BEHAVIOUR:")[0] + "You are writing copy only. Output ONLY the notification text: no tool calls, no quotes, no preamble."
+        prompt = (f"Write a {kind}: ONE or TWO short sentences, max 160 characters, plain text, no hashtags. "
+                  f"Funny, says shit, ends with what to do. Use ONLY these facts, invent nothing: {json.dumps(_humanize(data), default=str)}")
+        voice = _sys()["content"].split("TOOLS:")[0] + "\nYou are writing one short message only. Output ONLY the message text: no tool calls, no quotes, no preamble."
         msg = llm.chat([{"role": "system", "content": voice}, {"role": "user", "content": prompt}])
         txt = (msg.get("content") or "").strip()
         m = re.match(r'^\w+\((?:message|text)\s*=\s*"(.*?)"\)\s*', txt, re.S)  # model wrote a fake tool call
@@ -340,3 +347,8 @@ def narrate(kind, data, fallback):
     except Exception as e:
         print(f"[kwts] narrate failed: {e}")
         return fallback
+
+
+def react(event, data, fallback):
+    """Short AI reaction to something logged via a button (no tools, no double-logging)."""
+    return narrate(f"reply to the human, who just logged this ({event})", data, fallback)

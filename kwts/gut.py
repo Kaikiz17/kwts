@@ -24,6 +24,8 @@ TRIGGERS = {
 SIZE_MULT = {"small": 0.6, "medium": 1.0, "large": 1.5}
 
 _lock = threading.RLock()
+READY_LOGS = int(os.environ.get("KWTS_READY_LOGS", "5"))
+USUAL_SLOTS = {"morning": 8, "midday": 13, "evening": 19, "night": 23}
 
 
 def now():
@@ -204,8 +206,15 @@ def _model():
         for b in range(24):
             dist = min(abs(b + 0.5 - h), 24 - abs(b + 0.5 - h))
             hist[b] += math.exp(-0.5 * (dist / 1.3) ** 2)
+    # user's own "I usually go in the ..." answers act as soft pseudo-observations
+    for slot in kv_get("usual_times", []) or []:
+        c = USUAL_SLOTS.get(slot)
+        if c is None: continue
+        for b in range(24):
+            dist = min(abs(b + 0.5 - c), 24 - abs(b + 0.5 - c))
+            hist[b] += 2.0 * math.exp(-0.5 * (dist / 2.0) ** 2)
     tot = sum(hist)
-    w = min(0.75, len(times) / 20)  # trust the pattern more as data grows
+    w = min(0.75, (len(times) + 4 * bool(kv_get("usual_times"))) / 20)  # trust the pattern more as data grows
     tod = [(1 - w) * 0.6 + w * (24 * hist[b] / tot if tot else 1) for b in range(24)]
     return d, mu, sd, tod
 
@@ -230,6 +239,56 @@ def _hazard(t, last, mu, sd, tod, ints):
     if last and (t - last).total_seconds() < 45 * 60:  # refractory period
         base *= 0.15; trig *= 0.15
     return base + trig
+
+
+def stage():
+    """new = nothing logged; learning = < READY_LOGS drops; ready = enough of the user's own data."""
+    d = drops(60)
+    n = len(d)
+    last = d[-1]["ts"] if d else None
+    st = "new" if n == 0 else ("learning" if n < READY_LOGS else "ready")
+    return {"stage": st, "logs": n, "needed": READY_LOGS, "onboarded": bool(kv_get("onboarded")),
+            "last": fmt(last) if last else None,
+            "hours_since_last": round((now() - last).total_seconds() / 3600, 1) if last else None,
+            "usual_times": kv_get("usual_times", [])}
+
+
+def today_summary():
+    """Compact facts for the brain: only what the user actually logged."""
+    st = stage()
+    ints = intakes(12)
+    return {"stage": st["stage"], "drops_logged_total": st["logs"], "drops_needed_for_full_forecast": st["needed"],
+            "last_drop": st["last"], "hours_since_last_drop": st["hours_since_last"],
+            "usual_times": st["usual_times"],
+            "intake_last_12h": [{"what": x["description"] or x["kind"], "kind": x["kind"], "size": x["size"], "at": fmt(x["ts"])} for x in ints],
+            "recent_bristol": [x["bristol"] for x in drops(7)][-5:]}
+
+
+def onboard(last_choice=None, usual_times=None):
+    t = now()
+    mins = None
+    if last_choice == "just_now": mins = 0
+    elif last_choice == "few_hours": mins = 120
+    elif last_choice == "this_morning":
+        m = t.replace(hour=8, minute=0, second=0, microsecond=0)
+        mins = max(60, (t - m).total_seconds() / 60) if t.hour >= 9 else 60
+    elif last_choice == "yesterday":
+        y = (t - timedelta(days=1)).replace(hour=18, minute=0, second=0, microsecond=0)
+        mins = (t - y).total_seconds() / 60
+    res = {}
+    if mins is not None:
+        res = log_drop(4, "first-run estimate", mins)
+    if usual_times is not None:
+        kv_set("usual_times", [u for u in usual_times if u in USUAL_SLOTS])
+    kv_set("onboarded", True)
+    return {"logged": res, "stage": stage()}
+
+
+def reset_all():
+    with _lock, _conn() as c:
+        for t in ("drops", "intake", "departures", "chat", "alerts", "kv"):
+            c.execute(f"DELETE FROM {t}")
+    return {"reset": True}
 
 
 def forecast(horizon_hours=24, step_min=5):
@@ -281,6 +340,8 @@ def forecast(horizon_hours=24, step_min=5):
         "avg_interval_h": round(mu, 1), "interval_sd_h": round(sd, 1), "drops_logged_30d": len(d),
         "active_triggers": active,
         "threat_level": threat(p1),
+        "based_on_logs": len(d),
+        "confidence": "high" if len(d) >= 3 * READY_LOGS else ("medium" if len(d) >= READY_LOGS else "low (still learning, few logs)"),
         "hourly": hourly,
     }
 
@@ -323,7 +384,8 @@ def check_departure(hours=2.0, leave_in_minutes=0):
         verdict = "Safe to leave. Your colon has signed the non-aggression pact."
     if leave_in_minutes > 60 and p_trip >= 0.25:
         verdict = "Mandatory pre-launch sit before you leave. Mission Control will remind you."
-    return {"trip_hours": hours, "leave_in_minutes": round(leave_in_minutes),
+    return {"confidence": f["confidence"], "based_on_logs": f["based_on_logs"],
+            "trip_hours": hours, "leave_in_minutes": round(leave_in_minutes),
             "p_landfall_during_trip": round(p_trip, 3), "threat_level": t, "verdict": verdict,
             "landfall_most_likely": f["landfall_most_likely"], "active_triggers": f["active_triggers"]}
 
@@ -416,14 +478,14 @@ def seed_demo(days=14):
         for k in range(days, -1, -1):
             day = (base - timedelta(days=k)).replace(hour=0, minute=0)
             coffee = day + timedelta(hours=7, minutes=random.randint(10, 40))
-            ins(c, "INSERT INTO intake(ts,kind,size,description) VALUES(?,?,?,?)", (_iso(coffee), "coffee", "medium", "double espresso"))
-            ins(c, "INSERT INTO intake(ts,kind,size,description) VALUES(?,?,?,?)", (_iso(day + timedelta(hours=8)), "meal", "medium", random.choice(["toast and eggs", "oatmeal", "breakfast burrito"])))
+            ins(c, "INSERT INTO intake(ts,kind,size,description) VALUES(?,?,?,?)", (_iso(coffee), "coffee", "medium", "coffee"))
+            ins(c, "INSERT INTO intake(ts,kind,size,description) VALUES(?,?,?,?)", (_iso(day + timedelta(hours=8)), "meal", "medium", random.choice(["breakfast"])))
             ins(c, "INSERT INTO drops(ts,bristol,notes) VALUES(?,?,?)", (_iso(coffee + timedelta(minutes=random.randint(22, 48))), random.choice([3, 4, 4, 4, 5]), ""))
             lunch = day + timedelta(hours=13, minutes=random.randint(0, 50))
             spicy = random.random() < 0.3
-            ins(c, "INSERT INTO intake(ts,kind,size,description) VALUES(?,?,?,?)", (_iso(lunch), "spicy" if spicy else "meal", "large", "extra-hot chili + jalapeno nachos" if spicy else random.choice(["chicken tacos", "pasta", "burrito bowl"])))
+            ins(c, "INSERT INTO intake(ts,kind,size,description) VALUES(?,?,?,?)", (_iso(lunch), "spicy" if spicy else "meal", "large", "spicy lunch" if spicy else "lunch"))
             if random.random() < 0.55 or spicy:
-                ins(c, "INSERT INTO drops(ts,bristol,notes) VALUES(?,?,?)", (_iso(lunch + timedelta(hours=random.uniform(5, 8))), 6 if spicy else random.choice([4, 5]), "chili regret" if spicy else ""))
-            ins(c, "INSERT INTO intake(ts,kind,size,description) VALUES(?,?,?,?)", (_iso(day + timedelta(hours=15)), "water", "large", "2 bottles of water"))
+                ins(c, "INSERT INTO drops(ts,bristol,notes) VALUES(?,?,?)", (_iso(lunch + timedelta(hours=random.uniform(5, 8))), 6 if spicy else random.choice([4, 5]), "" if spicy else ""))
+            ins(c, "INSERT INTO intake(ts,kind,size,description) VALUES(?,?,?,?)", (_iso(day + timedelta(hours=15)), "water", "large", "water"))
     kv_set("achievements", [a["id"] for a in achievements()["unlocked"]])
     return {"seeded_days": days, "drops": len(drops(60))}
