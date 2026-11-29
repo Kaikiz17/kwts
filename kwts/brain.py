@@ -78,7 +78,10 @@ def _run_tool(name, args):
     args = args or {}
     try:
         if name == "log_drop":
-            return gut.log_drop(args.get("bristol", 4), args.get("notes", ""), args.get("minutes_ago", 0))
+            r = gut.log_drop(args.get("bristol", 4), args.get("notes", ""), args.get("minutes_ago", 0))
+            f = gut.forecast()
+            r["updated_forecast"] = {k: f[k] for k in ("p_next_1h", "p_next_3h", "median_eta", "window_80pct", "threat_level")}
+            return r
         if name == "log_intake":
             return gut.log_intake(args.get("kind", "meal"), args.get("description", ""), args.get("size", "medium"), args.get("minutes_ago", 0))
         if name == "get_forecast":
