@@ -170,9 +170,9 @@ def history(days=7):
     d = drops(days)
     i = intakes(days * 24)
     return {
-        "drops": [{"time": x["ts"].strftime("%a %-d %b %-I:%M %p"), "bristol": x["bristol"],
+        "drops": [{"iso": x["ts"].isoformat(), "time": x["ts"].strftime("%a %-d %b %-I:%M %p"), "bristol": x["bristol"],
                    "type": BRISTOL[x["bristol"]][0], "notes": x["notes"]} for x in d][-30:],
-        "intake": [{"time": x["ts"].strftime("%a %-I:%M %p"), "kind": x["kind"], "size": x["size"],
+        "intake": [{"iso": x["ts"].isoformat(), "time": x["ts"].strftime("%a %-I:%M %p"), "kind": x["kind"], "size": x["size"],
                     "what": x["description"]} for x in i][-30:],
         "total_drops": len(d),
     }

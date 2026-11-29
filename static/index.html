@@ -1,116 +1,314 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💩</text></svg>">
 <title>KWTS · Know When To Shit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b0f14;--card:#141b24;--line:#223041;--txt:#e8eef5;--dim:#8aa0b6;--acc:#c68a3c}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-h1{margin:0;font-size:20px;letter-spacing:1px}h1 small{color:var(--dim);font-size:12px;display:block;letter-spacing:0}
-.pill{font-size:11px;padding:3px 8px;border:1px solid var(--line);border-radius:99px;color:var(--dim)}
-main{max-width:980px;margin:0 auto;padding:14px;display:grid;gap:14px;grid-template-columns:1fr}
-@media(min-width:860px){main{grid-template-columns:1.1fr .9fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-.card h2{margin:0 0 10px;font-size:13px;color:var(--dim);text-transform:uppercase;letter-spacing:2px}
-#defcon{border-radius:12px;padding:16px;text-align:center;font-weight:800;font-size:20px;color:#111;transition:.3s}
-.big{font-size:44px;font-weight:800;line-height:1}.row{display:flex;gap:10px;flex-wrap:wrap}
-.stat{flex:1;min-width:120px;background:#0f151d;border:1px solid var(--line);border-radius:10px;padding:10px}
-.stat b{display:block;font-size:22px}.stat span{color:var(--dim);font-size:12px}
-.bars{display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:10px}
-.bar{flex:1;background:linear-gradient(#c68a3c,#6b4a1f);border-radius:4px 4px 0 0;min-height:2px;position:relative}
-.bar i{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--dim);font-style:normal;white-space:nowrap}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:16px 10px;font-size:16px;cursor:pointer;color:#111;background:#e8eef5}
-button:active{transform:scale(.97)}.b-go{background:#c68a3c}.b-cof{background:#a77b5a}.b-eat{background:#7ac943}.b-spc{background:#ff5a3c}
-.b-wat{background:#5ab4ff}.b-out{background:#ffc400}.b-panic{grid-column:1/-1;background:#ff2d2d;color:#fff;font-size:20px;letter-spacing:2px}
-#bristol{display:none;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}#bristol button{padding:10px 0;font-size:13px}
-#chatlog{height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
-.m{padding:9px 12px;border-radius:12px;max-width:92%;white-space:pre-wrap}.u{align-self:flex-end;background:#2a3a4f}.a{align-self:flex-start;background:#1d2a1d;border:1px solid #2f4a2f}
-.t{align-self:flex-start;font-size:11px;color:var(--dim);background:transparent;border:1px dashed var(--line)}
-form{display:flex;gap:8px;margin-top:10px}input{flex:1;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0f151d;color:var(--txt)}
-form button{padding:12px 16px;background:var(--acc)}
-ul{margin:0;padding-left:18px}li{margin:3px 0}.dim{color:var(--dim);font-size:12px}
-#panic{display:none;position:fixed;inset:0;background:rgba(120,0,0,.96);color:#fff;padding:24px;z-index:9;overflow:auto}
-#panic h2{font-size:30px;margin:0 0 12px}#panic a{color:#ffd}
-</style></head><body>
-<header><h1>💩 KWTS MISSION CONTROL<small>Know When To Shit · bowel meteorology since tonight</small></h1>
-<div class="row"><span class="pill" id="brain">brain: …</span><span class="pill" id="clock"></span></div></header>
-<main>
-<section class="card" style="grid-column:1/-1">
-  <div id="defcon">ACQUIRING TELEMETRY…</div>
-  <div class="row" style="margin-top:12px">
-    <div class="stat"><span>Next hour</span><b id="p1">–</b></div>
-    <div class="stat"><span>Within 3h</span><b id="p3">–</b></div>
-    <div class="stat"><span>Peak landfall</span><b id="land">–</b></div><div class="stat"><span>50/50 ETA</span><b id="med">–</b></div>
-    <div class="stat"><span>Expected front</span><b id="bf">–</b></div>
-    <div class="stat"><span>Since last drop</span><b id="since">–</b></div>
+:root{
+  --bg:#0a0a0f;--bg2:#101017;--glass:rgba(255,255,255,.045);--glass2:rgba(255,255,255,.07);--stroke:rgba(255,255,255,.08);
+  --txt:#f4f4f7;--mute:#9a9aab;--faint:#6b6b7b;
+  --a1:#ff8a3d;--a2:#ff3d77;--grad:linear-gradient(135deg,var(--a1),var(--a2));
+  --r:22px;--ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:
+  radial-gradient(900px 500px at 15% -10%,rgba(255,138,61,.13),transparent 60%),
+  radial-gradient(800px 500px at 100% 0%,rgba(255,61,119,.10),transparent 60%),var(--bg)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 18px 120px}
+/* nav */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 22px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:13px;background:var(--grad);display:grid;place-items:center;font-size:21px;box-shadow:0 8px 30px -8px rgba(255,61,119,.6)}
+.brand b{font-size:17px;font-weight:700;letter-spacing:-.01em;display:block}
+.brand span{font-size:12.5px;color:var(--mute)}
+.iconbtn{width:42px;height:42px;border-radius:14px;background:var(--glass);border:1px solid var(--stroke);display:grid;place-items:center;transition:.2s var(--ease)}
+.iconbtn:hover{background:var(--glass2)}
+.iconbtn svg{width:20px;height:20px;stroke:var(--mute)}
+/* layout */
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:960px){.grid{grid-template-columns:1.15fr .85fr;align-items:start}.hero{grid-row:span 2}}
+.card{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--r);padding:22px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);animation:rise .6s var(--ease) both}
+.card h3{margin:0 0 16px;font-size:13px;font-weight:600;color:var(--mute);letter-spacing:.02em;display:flex;justify-content:space-between;align-items:center}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* hero */
+.hero{padding:26px 22px 22px}
+.hero-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.eyebrow{font-size:13px;color:var(--mute);font-weight:500}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:600;background:rgba(255,255,255,.06);transition:.4s var(--ease)}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 22%,transparent);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,currentColor 8%,transparent)}}
+.gauge{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:18px auto 6px}
+.gauge svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.gauge .track{stroke:rgba(255,255,255,.07)}
+.gauge .val{transition:stroke-dashoffset 1.2s var(--ease)}
+.gauge:before{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,rgba(255,61,119,.16),transparent 70%);filter:blur(20px)}
+.gauge .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.pct{font-size:clamp(54px,14vw,76px);font-weight:800;letter-spacing:-.04em;line-height:1}
+.pct sup{font-size:.38em;font-weight:700;vertical-align:top;margin-left:2px;color:var(--mute)}
+.sub{font-size:13.5px;color:var(--mute);margin-top:6px}
+.seg{display:flex;gap:4px;background:rgba(255,255,255,.05);padding:4px;border-radius:14px;width:max-content;margin:8px auto 0}
+.seg button{padding:8px 16px;border-radius:10px;font-size:13px;font-weight:600;color:var(--mute);transition:.25s var(--ease)}
+.seg button.on{background:rgba(255,255,255,.1);color:var(--txt)}
+.headline{text-align:center;font-size:17px;font-weight:600;margin:20px auto 4px;max-width:440px;line-height:1.45;letter-spacing:-.01em}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.stat{background:rgba(255,255,255,.035);border-radius:16px;padding:14px 12px;text-align:center}
+.stat b{display:block;font-size:19px;font-weight:700;letter-spacing:-.02em}
+.stat span{font-size:11.5px;color:var(--mute)}
+.chart{display:flex;align-items:flex-end;gap:6px;height:84px;margin-top:22px}
+.chart div{flex:1;border-radius:7px 7px 3px 3px;background:rgba(255,255,255,.08);position:relative;transition:height .9s var(--ease)}
+.chart div.hot{background:var(--grad)}
+.chart-l{display:flex;gap:6px;margin-top:8px}.chart-l span{flex:1;text-align:center;font-size:10.5px;color:var(--faint)}
+/* actions */
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.act{display:flex;flex-direction:column;align-items:center;gap:9px;padding:16px 6px 14px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--stroke);transition:.2s var(--ease);font-size:12.5px;font-weight:600;color:var(--mute)}
+.act:hover{background:rgba(255,255,255,.07);color:var(--txt);transform:translateY(-2px)}
+.act:active{transform:scale(.96)}
+.act .ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.06)}
+.act.primary{grid-column:span 2;flex-direction:row;justify-content:center;gap:12px;background:var(--grad);color:#fff;border:0;font-size:15px;box-shadow:0 12px 30px -12px rgba(255,61,119,.7)}
+.act.primary .ic{background:rgba(255,255,255,.2);width:40px;height:40px}
+.panic{margin-top:12px;width:100%;padding:15px;border-radius:16px;background:rgba(255,59,59,.1);border:1px solid rgba(255,59,59,.25);color:#ff6b6b;font-weight:700;font-size:14.5px;display:flex;align-items:center;justify-content:center;gap:10px;transition:.2s var(--ease)}
+.panic:hover{background:rgba(255,59,59,.16)}
+/* chat */
+.chat{display:flex;flex-direction:column}
+.msgs{display:flex;flex-direction:column;gap:12px;height:340px;overflow-y:auto;padding:2px 2px 6px;scroll-behavior:smooth}
+.msgs::-webkit-scrollbar{width:0}
+.bub{max-width:86%;padding:12px 15px;border-radius:20px;font-size:14.5px;line-height:1.5;animation:pop .35s var(--ease) both}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.bub.me{align-self:flex-end;background:var(--grad);color:#fff;border-bottom-right-radius:6px}
+.bub.ai{align-self:flex-start;background:rgba(255,255,255,.07);border-bottom-left-radius:6px}
+.ai-row{display:flex;gap:10px;align-items:flex-end}
+.ai-row .av{width:28px;height:28px;flex:none;border-radius:10px;background:var(--grad);display:grid;place-items:center;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 -2px 38px}
+.chip{font-size:11.5px;color:var(--mute);background:rgba(255,255,255,.05);border:1px solid var(--stroke);padding:4px 10px;border-radius:999px}
+.typing{display:inline-flex;gap:4px;padding:15px}.typing i{width:6px;height:6px;border-radius:50%;background:var(--mute);animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.sugg{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}.sugg::-webkit-scrollbar{display:none}
+.sugg button{flex:none;font-size:12.5px;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--stroke);color:var(--mute);transition:.2s}
+.sugg button:hover{color:var(--txt);background:rgba(255,255,255,.09)}
+.composer{display:flex;gap:8px;margin-top:12px;background:rgba(255,255,255,.05);border:1px solid var(--stroke);border-radius:18px;padding:6px 6px 6px 16px;transition:.2s}
+.composer:focus-within{border-color:rgba(255,138,61,.5);box-shadow:0 0 0 4px rgba(255,138,61,.1)}
+.composer input{flex:1;background:none;border:0;outline:0;color:var(--txt);font:inherit;font-size:15px}
+.composer input::placeholder{color:var(--faint)}
+.send{width:42px;height:42px;border-radius:13px;background:var(--grad);display:grid;place-items:center}
+.send svg{width:18px;height:18px;stroke:#fff}
+/* timeline */
+.tl{display:flex;flex-direction:column}
+.tl-i{display:flex;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.tl-i:last-child{border:0}
+.tl-ic{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.06);display:grid;place-items:center;font-size:18px;flex:none}
+.tl-t{flex:1;min-width:0}.tl-t b{font-size:14px;font-weight:600;display:block}.tl-t span{font-size:12.5px;color:var(--mute)}
+.tl-w{font-size:12px;color:var(--faint);white-space:nowrap}
+.empty{color:var(--faint);font-size:13.5px;padding:8px 0}
+/* badges */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.badge{text-align:center;padding:14px 8px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--stroke);transition:.2s}
+.badge .md{width:48px;height:48px;margin:0 auto 9px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:var(--grad);box-shadow:0 8px 22px -8px rgba(255,61,119,.6)}
+.badge b{font-size:12px;font-weight:600;display:block;line-height:1.3}
+.badge.locked{opacity:.4}.badge.locked .md{background:rgba(255,255,255,.08);box-shadow:none;filter:grayscale(1)}
+.streak{font-size:12.5px;color:var(--txt);background:rgba(255,138,61,.12);padding:5px 11px;border-radius:999px;font-weight:600}
+/* sheets */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:.3s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:min(520px,100%);background:#15151d;border:1px solid var(--stroke);border-radius:28px 28px 0 0;padding:12px 22px calc(26px + env(safe-area-inset-bottom));z-index:21;transition:transform .45s var(--ease)}
+@media(min-width:700px){.sheet{bottom:50%;border-radius:28px;transform:translate(-50%,60%) scale(.96);opacity:0}.sheet.on{transform:translate(-50%,50%) scale(1)!important;opacity:1}}
+.sheet.on{transform:translate(-50%,0)}
+.sheet{visibility:hidden;transition:transform .45s var(--ease),opacity .3s,visibility 0s .45s}.sheet.on{visibility:visible;transition:transform .45s var(--ease),opacity .3s,visibility 0s}
+.grab{width:40px;height:5px;border-radius:9px;background:rgba(255,255,255,.15);margin:0 auto 16px}
+.sheet h2{margin:0 0 4px;font-size:21px;letter-spacing:-.02em}.sheet p.d{margin:0 0 18px;color:var(--mute);font-size:14px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:14px;padding:13px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--stroke);text-align:left;transition:.2s}
+.opt:hover,.opt.sel{background:rgba(255,138,61,.1);border-color:rgba(255,138,61,.4)}
+.opt .n{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.07);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.opt b{font-size:14.5px;font-weight:600;display:block}.opt span{font-size:12.5px;color:var(--mute)}
+.chipsel{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chipsel button{padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--stroke);font-size:14px;font-weight:600;transition:.2s}
+.chipsel button.sel{background:var(--grad);border-color:transparent;color:#fff}
+.field{width:100%;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--stroke);color:var(--txt);font:inherit;font-size:15px;outline:0;margin-bottom:16px}
+.field:focus{border-color:rgba(255,138,61,.5)}
+.cta{width:100%;padding:16px;border-radius:16px;background:var(--grad);color:#fff;font-weight:700;font-size:15.5px;box-shadow:0 12px 30px -12px rgba(255,61,119,.7);transition:.2s}
+.cta:active{transform:scale(.98)}
+.ghost{width:100%;padding:14px;border-radius:16px;color:var(--mute);font-weight:600;margin-top:6px}
+.menu .opt{cursor:pointer}
+/* panic */
+.panicv{position:fixed;inset:0;z-index:30;background:radial-gradient(600px 400px at 50% 0%,rgba(255,59,59,.35),transparent 70%),#0d0507;display:none;flex-direction:column;align-items:center;padding:60px 22px 40px;text-align:center;overflow:auto;animation:rise .4s var(--ease)}
+.panicv.on{display:flex}
+.siren{width:96px;height:96px;border-radius:50%;background:rgba(255,59,59,.15);display:grid;place-items:center;font-size:42px;animation:ring 1.4s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,59,59,.5)}100%{box-shadow:0 0 0 34px rgba(255,59,59,0)}}
+.panicv h1{font-size:30px;letter-spacing:-.03em;margin:24px 0 8px}
+.steps{max-width:440px;width:100%;margin:18px 0;display:grid;gap:10px;text-align:left}
+.steps div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:14px 16px;font-size:14.5px;line-height:1.45}
+.places{max-width:440px;width:100%;display:grid;gap:8px;margin-bottom:22px}
+.places a{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.06);color:var(--txt);text-decoration:none;font-weight:600;font-size:14.5px}
+.places a span{color:#ff8080;font-size:13px}
+.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-220%);opacity:0;background:#1c1c26;border:1px solid var(--stroke);padding:12px 18px;border-radius:999px;font-size:14px;font-weight:500;z-index:40;transition:transform .45s var(--ease);box-shadow:0 20px 40px -20px #000;max-width:92vw;text-align:center}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.foot{text-align:center;color:var(--faint);font-size:12px;margin-top:30px}
+</style></head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <div class="brand"><div class="logo">💩</div><div><b>KWTS</b><span>Know When To Shit</span></div></div>
+    <button class="iconbtn" onclick="openSheet('menu')" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </nav>
+
+  <div class="grid">
+    <section class="card hero">
+      <div class="hero-top"><span class="eyebrow" id="greet">Today's gut forecast</span><span class="pill" id="pill"><i></i><span>Reading your gut…</span></span></div>
+      <div class="gauge">
+        <svg viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ff3d77"/></linearGradient></defs>
+          <circle class="track" cx="100" cy="100" r="86" fill="none" stroke-width="14"/>
+          <circle class="val" id="arc" cx="100" cy="100" r="86" fill="none" stroke="url(#g)" stroke-width="14" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35"/></svg>
+        <div class="center"><div class="pct"><span id="pct">0</span><sup>%</sup></div><div class="sub" id="pctlbl">chance in the next hour</div></div>
+      </div>
+      <div class="seg" id="seg"><button class="on" data-k="p_next_1h" data-l="in the next hour">1 hr</button><button data-k="p_next_3h" data-l="in the next 3 hours">3 hr</button><button data-k="p_next_24h" data-l="in the next 24 hours">24 hr</button></div>
+      <p class="headline" id="headline">&nbsp;</p>
+      <div class="stats">
+        <div class="stat"><b id="eta">–</b><span>Best guess</span></div>
+        <div class="stat"><b id="since">–</b><span>Since last</span></div>
+        <div class="stat"><b id="front">–</b><span>Expected type</span></div>
+      </div>
+      <div class="chart" id="chart"></div><div class="chart-l" id="chartl"></div>
+    </section>
+
+    <section class="card" style="animation-delay:.05s">
+      <h3>Quick log</h3>
+      <div class="actions">
+        <button class="act primary" onclick="openSheet('went')"><span class="ic">🚽</span>I just went</button>
+        <button class="act" onclick="quick('coffee','Coffee')"><span class="ic">☕</span>Coffee</button>
+        <button class="act" onclick="openSheet('ate')"><span class="ic">🍔</span>Ate</button>
+        <button class="act" onclick="quick('water','Water')"><span class="ic">💧</span>Water</button>
+        <button class="act" onclick="quick('spicy','Something spicy')"><span class="ic">🌶️</span>Spicy</button>
+        <button class="act" style="grid-column:span 2;flex-direction:row;justify-content:center;gap:12px" onclick="openSheet('leave')"><span class="ic" style="width:40px;height:40px">🚪</span>Leaving soon</button>
+      </div>
+      <button class="panic" onclick="panic()">🆘 Emergency, I need a toilet now</button>
+    </section>
+
+    <section class="card chat" style="animation-delay:.1s">
+      <h3>Ask KWTS</h3>
+      <div class="msgs" id="msgs"></div>
+      <div class="sugg" id="sugg">
+        <button>When's my next one?</button><button>Leaving for a 2 hour meeting. Safe?</button><button>Had 2 coffees and a burrito</button><button>Show my badges</button>
+      </div>
+      <form class="composer" onsubmit="send(event)"><input id="inp" placeholder="Tell KWTS what you ate, or where you're going…" autocomplete="off"><button class="send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+    </section>
+
+    <section class="card" style="animation-delay:.15s"><h3>Recent activity</h3><div class="tl" id="tl"></div></section>
+    <section class="card" style="animation-delay:.2s"><h3><span>Achievements</span><span class="streak" id="streak">🔥 0 day streak</span></h3><div class="badges" id="badges"></div></section>
   </div>
-  <div class="bars" id="bars"></div><div style="height:18px"></div>
-  <div class="dim" id="trig"></div>
-</section>
-<section class="card"><h2>Controls</h2>
-  <div class="btns">
-    <button class="b-go" onclick="toggleBristol()">🚽 I just went</button>
-    <button class="b-cof" onclick="intake('coffee','coffee')">☕ Coffee</button>
-    <button class="b-eat" onclick="ate()">🍛 Ate something</button>
-    <button class="b-spc" onclick="intake('spicy','extra-hot chili')">🌶️ Spicy</button>
-    <button class="b-wat" onclick="intake('water','water')">💧 Water</button>
-    <button class="b-out" onclick="leaving()">🚪 Leaving house</button>
-    <button class="b-panic" onclick="panic()">🆘 EMERGENCY · NEED TOILET NOW</button>
-  </div>
-  <div id="bristol"></div>
-  <p class="dim" style="margin-top:12px">Demo tools: <a href="#" onclick="post('/api/seed',{}).then(refresh);return false" style="color:var(--acc)">reseed history</a> ·
-  <a href="#" onclick="tick();return false" style="color:var(--acc)">force agent tick</a> ·
-  <a href="#" onclick="post('/api/test-push',{}).then(r=>say('t','push: '+JSON.stringify(r)));return false" style="color:var(--acc)">test push</a></p>
-</section>
-<section class="card"><h2>Talk to Mission Control</h2>
-  <div id="chatlog"><div class="m a">Mission Control online. Tell me what you ate, when you went, or when you're leaving. I will do the math your colon refuses to.</div></div>
-  <form onsubmit="send(event)"><input id="msg" placeholder="e.g. had 2 coffees and leaving for church in 3 hours" autocomplete="off"><button>Send</button></form>
-</section>
-<section class="card"><h2>Trophy cabinet</h2><div id="ach"></div></section>
-<section class="card"><h2>Mission log</h2><div id="alerts" class="dim"></div><h2 style="margin-top:12px">Recent drops</h2><div id="hist" class="dim"></div></section>
-</main>
-<div id="panic"></div>
+  <div class="foot">Your gut, forecast like the weather. Not medical advice.</div>
+</div>
+
+<div class="scrim" id="scrim" onclick="closeSheet()"></div>
+
+<div class="sheet" id="sh-went"><div class="grab"></div><h2>Touchdown 🎉</h2><p class="d">How did it go? Pick the closest match.</p><div class="opts" id="bristol"></div></div>
+
+<div class="sheet" id="sh-ate"><div class="grab"></div><h2>What did you eat?</h2><p class="d">KWTS factors meals into your forecast.</p>
+  <div class="chipsel" id="foods"><button>🌮 Tacos</button><button>🌯 Burrito</button><button>🍕 Pizza</button><button>🍝 Pasta</button><button>🍔 Burger</button><button>🍛 Curry</button><button>🥗 Salad</button></div>
+  <input class="field" id="food" placeholder="Or type it in…"><div class="chipsel" id="size"><button data-v="small">Light</button><button data-v="medium" class="sel">Normal</button><button data-v="large">Big</button></div>
+  <button class="cta" onclick="ate()">Log meal</button><button class="ghost" onclick="closeSheet()">Cancel</button></div>
+
+<div class="sheet" id="sh-leave"><div class="grab"></div><h2>Heading out?</h2><p class="d">KWTS will tell you if it's safe to leave or if you should go first.</p>
+  <div class="chipsel" id="hours"><button data-v="0.5">30 min</button><button data-v="1">1 hr</button><button data-v="2" class="sel">2 hrs</button><button data-v="3">3 hrs</button><button data-v="5">5 hrs</button><button data-v="8">All day</button></div>
+  <button class="cta" onclick="leave()">Check if it's safe</button><button class="ghost" onclick="closeSheet()">Cancel</button></div>
+
+<div class="sheet menu" id="sh-menu"><div class="grab"></div><h2>Settings</h2><p class="d">Demo and notification tools.</p>
+  <div class="opts">
+    <button class="opt" onclick="testPush()"><span class="n">🔔</span><div><b>Send a test notification</b><span>Check that alerts reach your phone</span></div></button>
+    <button class="opt" onclick="runCheck()"><span class="n">📡</span><div><b>Run a forecast check now</b><span>Let KWTS decide whether to alert you</span></div></button>
+    <button class="opt" onclick="reseed()"><span class="n">🧪</span><div><b>Load demo history</b><span>Replaces your data with 14 sample days</span></div></button>
+  </div><p class="d" id="about" style="margin:16px 0 0;font-size:12px"></p></div>
+
+<div class="panicv" id="panicv"></div>
+<div class="toast" id="toast"></div>
+
 <script>
-const KEYQ=new URLSearchParams(location.search).get('key'); if(KEYQ) localStorage.kwtsKey=KEYQ;
+const KEYQ=new URLSearchParams(location.search).get('key'); if(KEYQ){localStorage.kwtsKey=KEYQ;history.replaceState(null,'',location.pathname)}
 const H=()=>({'Content-Type':'application/json','X-KWTS-Key':localStorage.kwtsKey||''});
 const get=u=>fetch(u,{headers:H()}).then(r=>r.json());
 const post=(u,b)=>fetch(u,{method:'POST',headers:H(),body:JSON.stringify(b||{})}).then(r=>r.json());
-const pct=x=>Math.round(x*100)+'%';
-const BN=['','Rabbit Pellets','Lumpy Log','Cracked Sausage','Golden Snake','Soft Nuggets','Mudslide','Liquid Apocalypse'];
-function say(c,t){const d=document.createElement('div');d.className='m '+c;d.textContent=t;const l=document.getElementById('chatlog');l.appendChild(d);l.scrollTop=1e9}
+const $=id=>document.getElementById(id);
+const BRISTOL=[[1,'Rabbit pellets','Hard, separate lumps'],[2,'Lumpy log','Firm but lumpy'],[3,'Cracked log','Firm with cracks'],[4,'The golden snake','Smooth and perfect'],[5,'Soft nuggets','Soft with clear edges'],[6,'Mudslide','Mushy, ragged edges'],[7,'Liquid chaos','Entirely liquid']];
+const TONE={1:['#ff5b5b','Imminent'],2:['#ff8a3d','High chance'],3:['#ffc145','Rumbling'],4:['#7bdc8a','Low chance'],5:['#4fd1a5','All clear']};
+const KIND={coffee:['☕','Coffee'],meal:['🍔','Meal'],spicy:['🌶️','Spicy food'],water:['💧','Water'],other:['🍽️','Snack']};
+const BADGE={first_blood:'🚀',iron_colon:'🛡️',clockwork:'⏱️',golden_snake:'🏆',coffee_rocket:'☕',night_shift:'🌙',early_bird:'🌅',double_tap:'⚡',ring_of_fire:'🔥'};
+let S=null,segK='p_next_1h',segL='in the next hour';
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+function ago(iso){const m=Math.round((Date.now()-new Date(iso))/60000);if(m<1)return'just now';if(m<60)return m+'m ago';const h=Math.round(m/60);if(h<24)return h+'h ago';return Math.round(h/24)+'d ago'}
+function clean(t){return (t||'')}
+function animateNum(el,to){const from=+el.textContent||0,t0=performance.now();const f=n=>{const p=Math.min(1,(n-t0)/900),e=1-Math.pow(1-p,3);el.textContent=Math.round(from+(to-from)*e);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+
+function setGauge(){if(!S)return;const p=S.forecast[segK]||0;$('arc').style.strokeDashoffset=540.35*(1-p);animateNum($('pct'),Math.round(p*100));$('pctlbl').textContent='chance '+segL}
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#seg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');segK=b.dataset.k;segL=b.dataset.l;setGauge()});
+
+function headline(f){const d=f.threat_level.defcon,eta=clean(f.median_eta);
+  return {1:`Landfall is imminent. Find a toilet before ${clean(f.landfall_most_likely)}.`,2:`Storm building. Odds are you'll need to go by ${eta}.`,
+  3:`A few rumblings on the radar. Most likely around ${eta}.`,4:`Mostly calm. Next window looks like ${eta}.`,5:`All clear. Your gut is on vacation until about ${eta}.`}[d]}
+
 async function refresh(){
-  const s=await get('/api/status'); if(s.error){say('a',s.error);return}
-  const f=s.forecast, d=document.getElementById('defcon');
-  d.textContent=f.threat_level.label; d.style.background=f.threat_level.color;
-  p1.textContent=pct(f.p_next_1h); p3.textContent=pct(f.p_next_3h); land.textContent=f.landfall_most_likely; med.textContent=f.median_eta;
-  bf.textContent='Bristol '+f.expected_bristol; since.textContent=f.hours_since_last==null?'never':f.hours_since_last+'h';
-  const mx=Math.max(...f.hourly.map(h=>h.p),.01);
-  bars.innerHTML=f.hourly.map(h=>`<div class="bar" title="${pct(h.p)}" style="height:${Math.max(2,h.p/mx*100)}%"><i>${h.hour}</i></div>`).join('');
-  trig.textContent=f.active_triggers.length?'Active systems: '+f.active_triggers.map(t=>`${t.kind} (${t.what||''}) peaks ${t.reflex_peak}`).join(' · '):'No active weather systems. Avg interval '+f.avg_interval_h+'h.';
-  brain.textContent='brain: '+s.brain.backend+' · '+s.brain.model;
-  ach.innerHTML=`<p>🔥 Daily streak: <b>${s.achievements.current_daily_streak}</b></p><ul>`+s.achievements.unlocked.map(a=>`<li>🏆 <b>${a.name}</b> <span class="dim">${a.desc}</span></li>`).join('')+s.achievements.locked.map(a=>`<li class="dim">🔒 ${a.name}</li>`).join('')+'</ul>';
-  alerts.innerHTML=s.alerts.length?s.alerts.map(a=>`<p>📡 <b>${a.kind}</b> ${a.ts.slice(11,16)} - ${a.message}</p>`).join(''):'No pushes yet. The agent checks every few minutes.';
-  hist.innerHTML=s.history.drops.slice(-6).reverse().map(x=>`<div>${x.time} · B${x.bristol} ${x.type}</div>`).join('');
+  const s=await get('/api/status'); if(s.error){toast('Open the link with your access key');return}
+  S=s;const f=s.forecast,d=f.threat_level.defcon,[c,l]=TONE[d];
+  $('pill').style.color=c;$('pill').querySelector('span').textContent=l;
+  const h=new Date().getHours();$('greet').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+' · Gut forecast';
+  $('headline').textContent=headline(f);setGauge();
+  const tm=/tomorrow/.test(f.median_eta);$('eta').textContent=f.median_eta.replace(/ tomorrow.*/,'').replace(/ (AM|PM)/,m=>m.toLowerCase());$('eta').nextElementSibling.textContent=tm?'Best guess · tmrw':'Best guess';
+  $('since').textContent=f.hours_since_last==null?'–':(f.hours_since_last<1?Math.round(f.hours_since_last*60)+'m':Math.round(f.hours_since_last)+'h');
+  $('front').textContent='Type '+f.expected_bristol;
+  const mx=Math.max(...f.hourly.map(x=>x.p),.01),top=Math.max(...f.hourly.map(x=>x.p));
+  $('chart').innerHTML=f.hourly.map(x=>`<div class="${x.p===top&&x.p>0.05?'hot':''}" style="height:${Math.max(6,x.p/mx*100)}%"></div>`).join('');
+  $('chartl').innerHTML=f.hourly.map((x,i)=>`<span>${i%3==0?x.hour.replace(' ','').toLowerCase():''}</span>`).join('');
+  const items=[...s.history.drops.map(x=>({iso:x.iso,ic:'🚽',t:`Went · Type ${x.bristol}`,s:x.type})),...s.history.intake.map(x=>({iso:x.iso,ic:(KIND[x.kind]||KIND.other)[0],t:(KIND[x.kind]||KIND.other)[1],s:x.what||''}))].sort((a,b)=>new Date(b.iso)-new Date(a.iso)).slice(0,7);
+  $('tl').innerHTML=items.length?items.map(x=>`<div class="tl-i"><div class="tl-ic">${x.ic}</div><div class="tl-t"><b>${x.t}</b><span>${x.s}</span></div><div class="tl-w">${ago(x.iso)}</div></div>`).join(''):'<div class="empty">Nothing logged yet.</div>';
+  const a=s.achievements;$('streak').textContent=`🔥 ${a.current_daily_streak} day streak`;
+  $('badges').innerHTML=a.unlocked.map(x=>`<div class="badge" title="${x.desc}"><div class="md">${BADGE[x.id]||'🏅'}</div><b>${x.name}</b></div>`).join('')+a.locked.map(x=>`<div class="badge locked" title="${x.desc}"><div class="md">${BADGE[x.id]||'🏅'}</div><b>${x.name}</b></div>`).join('');
+  $('about').textContent=s.push.ntfy_topic?`Alerts go to ntfy topic “${s.push.ntfy_topic}”.`:'Push alerts are not configured.';
 }
-function toggleBristol(){const b=document.getElementById('bristol');b.style.display=b.style.display=='grid'?'none':'grid';
-  b.innerHTML=[1,2,3,4,5,6,7].map(i=>`<button title="${BN[i]}" onclick="drop(${i})">${i}</button>`).join('')+'<div class="dim" style="grid-column:1/-1">Bristol scale: 1 pellets … 4 golden snake … 7 liquid apocalypse</div>'}
-async function drop(i){document.getElementById('bristol').style.display='none';say('u','🚽 Just went. Bristol '+i);const r=await post('/api/drop',{bristol:i});say('a',r.say);refresh()}
-async function intake(k,desc){say('u','Logged: '+desc);const r=await post('/api/intake',{kind:k,description:desc,size:'medium'});say('a',r.say);refresh()}
-function ate(){const w=prompt('What did you eat?','three tacos and a burrito');if(w)chat('I just ate '+w)}
-function leaving(){const h=prompt('Heading out for how many hours?','3');if(h)chat(`I'm leaving the house now for ${h} hours. Go or no-go?`)}
-async function chat(t){say('u',t);const thinking=document.createElement('div');thinking.className='m t';thinking.textContent='🛰️ Mission Control is computing…';chatlog.appendChild(thinking);
-  const r=await post('/api/chat',{message:t});thinking.remove();
-  (r.tools||[]).forEach(x=>say('t','🔧 '+x.tool+'('+JSON.stringify(x.args)+')'));say('a',r.reply||r.error);refresh()}
-function send(e){e.preventDefault();const v=msg.value.trim();if(!v)return;msg.value='';chat(v)}
-async function tick(){const r=await post('/api/tick',{force:true});(r.actions||[]).forEach(a=>say('t','📡 PUSH ['+a.alert+'] '+a.message));refresh()}
-function panic(){const p=document.getElementById('panic');p.style.display='block';p.innerHTML='<h2>🆘 EMERGENCY PROTOCOL</h2><p>Locating porcelain…</p>';
+
+/* chat */
+function bubble(cls,text){const m=$('msgs');let el;
+  if(cls==='ai'){el=document.createElement('div');el.className='ai-row';el.innerHTML='<div class="av">💩</div><div class="bub ai"></div>';el.lastChild.textContent=text}
+  else{el=document.createElement('div');el.className='bub me';el.textContent=text}
+  m.appendChild(el);m.scrollTop=m.scrollHeight;return el}
+const CHIP={log_drop:a=>'Logged a visit',log_intake:a=>'Logged '+((KIND[a.kind]||KIND.other)[1]).toLowerCase(),get_forecast:()=>'Checked forecast',check_departure:a=>'Ran trip check',schedule_departure:()=>'Scheduled reminder',get_history:()=>'Read history',get_achievements:()=>'Checked badges',send_push:()=>'Sent phone alert'};
+async function chat(t){bubble('me',t);const m=$('msgs');const ty=document.createElement('div');ty.className='ai-row';ty.innerHTML='<div class="av">💩</div><div class="bub ai typing"><i></i><i></i><i></i></div>';m.appendChild(ty);m.scrollTop=m.scrollHeight;
+  let r;try{r=await post('/api/chat',{message:t})}catch(e){r={reply:'Lost connection. Try again in a sec.'}}ty.remove();
+  const tools=(r.tools||[]).filter(x=>CHIP[x.tool]);if(tools.length){const c=document.createElement('div');c.className='chips';c.innerHTML=[...new Set(tools.map(x=>CHIP[x.tool](x.args||{})))].map(x=>`<span class="chip">✓ ${x}</span>`).join('');m.appendChild(c)}
+  bubble('ai',r.reply||'Something went wrong. Try again.');refresh()}
+function send(e){e.preventDefault();const v=$('inp').value.trim();if(!v)return;$('inp').value='';chat(v)}
+document.querySelectorAll('#sugg button').forEach(b=>b.onclick=()=>chat(b.textContent));
+
+/* sheets */
+let open=null;function openSheet(n){closeSheet(true);open=$('sh-'+n);$('scrim').classList.add('on');requestAnimationFrame(()=>open.classList.add('on'))}
+function closeSheet(){if(open)open.classList.remove('on');$('scrim').classList.remove('on');open=null}
+$('bristol').innerHTML=BRISTOL.map(([n,t,d])=>`<button class="opt" onclick="went(${n})"><span class="n">${n}</span><div><b>${t}</b><span>${d}</span></div></button>`).join('');
+function pick(id){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');if(id==='foods')$('food').value=b.textContent.slice(2).trim()})}
+['foods','size','hours'].forEach(pick);
+async function went(n){closeSheet();const r=await post('/api/drop',{bristol:n});bubble('ai',r.say);if(r.result&&r.result.new_achievements&&r.result.new_achievements.length)toast('🏆 Unlocked: '+r.result.new_achievements.join(', '));else toast('Logged. Nice work.');refresh()}
+async function quick(k,label){toast(label+' logged');const r=await post('/api/intake',{kind:k,description:label.toLowerCase(),size:'medium'});bubble('ai',r.say);refresh()}
+function ate(){const f=$('food').value.trim()||'a meal';const sz=document.querySelector('#size .sel').dataset.v;closeSheet();$('food').value='';chat(`I just ate ${f}${sz==='large'?' (a big portion)':sz==='small'?' (a light portion)':''}`)}
+function leave(){const h=document.querySelector('#hours .sel').dataset.v;closeSheet();chat(`I'm leaving now for ${h==8?'the whole day':h<1?'30 minutes':h+' hours'}. Is it safe to go?`)}
+async function testPush(){closeSheet();const r=await post('/api/test-push');toast(r.sent&&r.sent.length?'Test notification sent':'No notification channel set up')}
+async function runCheck(){closeSheet();const r=await post('/api/tick',{force:true});(r.actions||[]).forEach(a=>bubble('ai','📲 '+a.message));toast('Forecast check complete');refresh()}
+async function reseed(){closeSheet();await post('/api/seed');$('msgs').innerHTML='';hello();toast('Demo history loaded');refresh()}
+
+/* panic */
+function panic(){const p=$('panicv');p.classList.add('on');p.innerHTML='<div class="siren">🆘</div><h1>Stay calm.</h1><p style="color:var(--mute)">Finding the nearest toilet…</p>';
   const go=async(lat,lon)=>{const r=await post('/api/panic',{lat,lon});
-    p.innerHTML=`<h2>🆘 EMERGENCY PROTOCOL ENGAGED</h2>${r.instructions.map(x=>'<p>▶ '+x+'</p>').join('')}<h3>Nearest relief stations</h3>`+
-    (r.toilets.length?'<ul>'+r.toilets.map(t=>`<li><a target=_blank href="${t.maps}">${t.name}</a> (${t.type})</li>`).join('')+'</ul>':'<p>No mapped toilets. Any gas station, fast food joint or sympathetic stranger.</p>')+
-    `<p><a target=_blank href="${r.maps_search}">Open map search</a></p><button onclick="panicOff()">I MADE IT 🙏</button>`};
+    p.innerHTML=`<div class="siren">🆘</div><h1>Emergency protocol</h1><p style="color:var(--mute);margin:0">Breathe. You've got this.</p>
+    <div class="steps">${r.instructions.map((x,i)=>`<div><b>${i+1}.</b> ${x}</div>`).join('')}</div>
+    <div class="places">${r.toilets.map(t=>`<a target="_blank" href="${t.maps}">${t.name}<span>Directions →</span></a>`).join('')}<a target="_blank" href="${r.maps_search}">Search toilets near me<span>Open map →</span></a></div>
+    <button class="cta" style="max-width:440px" onclick="$('panicv').classList.remove('on');openSheet('went')">I made it 🙏</button>
+    <button class="ghost" style="max-width:440px" onclick="$('panicv').classList.remove('on')">False alarm</button>`};
   if(navigator.geolocation)navigator.geolocation.getCurrentPosition(x=>go(x.coords.latitude,x.coords.longitude),()=>go(),{timeout:6000});else go()}
-function panicOff(){document.getElementById('panic').style.display='none';toggleBristol()}
-setInterval(()=>clock.textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}),1000);
-refresh();setInterval(refresh,60000);
-</script></body></html>
+
+function hello(){bubble('ai',"Hi, I'm KWTS. Tell me what you eat and drink, and I'll tell you when you'll need a bathroom, and whether it's safe to leave the house.")}
+hello();refresh();setInterval(refresh,60000);
+</script>
+</body></html>
