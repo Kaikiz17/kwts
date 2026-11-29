@@ -35,7 +35,8 @@ ACCESS_KEY = env("KWTS_ACCESS_KEY")          # optional shared secret for the we
 # --- Brain (Ollama) ---
 # LLM_MODE: auto | gateway | ollama | mock
 LLM_MODE = env("KWTS_LLM_MODE", "auto")
-OLLAMA_MODEL = env("OLLAMA_MODEL", "gpt-oss:120b")
+OLLAMA_MODEL = env("OLLAMA_MODEL", "glm-5.3-flash")
+OLLAMA_FALLBACK_MODELS = [m.strip() for m in env("OLLAMA_FALLBACK_MODELS", "gpt-oss:120b,gpt-oss:20b").split(",") if m.strip()]
 OLLAMA_API_KEY = env("OLLAMA_API_KEY")
 OLLAMA_HOST = env("OLLAMA_HOST", "https://ollama.com")   # direct Ollama Cloud (or local ollama)
 # Full gateway base URL of the Sprites Ollama Cloud connector, e.g.

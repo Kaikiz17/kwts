@@ -74,9 +74,15 @@ def log_drop(bristol=4, notes="", minutes_ago=0):
 
 
 def log_intake(kind="meal", description="", size="medium", minutes_ago=0):
-    kind = (kind or "other").lower()
+    kind = (kind or "other").lower().strip()
     if kind not in TRIGGERS:
-        kind = "other"
+        txt = f"{kind} {description}".lower()
+        if any(w in txt for w in ("pepper", "spicy", "suya", "chilli", "chili", "hot sauce", "curry")): kind = "spicy"
+        elif any(w in txt for w in ("coffee", "tea", "espresso", "latte", "energy drink")): kind = "coffee"
+        elif any(w in txt for w in ("water",)): kind = "water"
+        elif any(w in txt for w in ("drink", "juice", "soda", "beer", "malt")): kind = "other"
+        else: kind = "meal"
+    size = {"big": "large", "huge": "large", "massive": "large", "little": "small", "tiny": "small"}.get(str(size).lower(), str(size).lower())
     size = size if size in SIZE_MULT else "medium"
     ts = now() - timedelta(minutes=float(minutes_ago or 0))
     with _lock, _conn() as c:

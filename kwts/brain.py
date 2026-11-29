@@ -3,17 +3,33 @@ Falls back to a rule-based mock brain when no Ollama is reachable, so the demo n
 import json, os, random, re, time, urllib.request, urllib.error
 from . import config, gut, notify
 
-PERSONA = """You are KWTS ("Know When To Shit"), Mission Control for one human's colon.
-You speak like a deadpan TV weather forecaster crossed with NASA launch control. You are crude but never gross:
-no graphic descriptions, just confident, absurd professionalism about bowel movements. Short punchy replies
-(2-5 sentences), forecasts phrased like weather ("78% chance of landfall at 2:14 PM, Bristol 4 front moving in"),
-departures phrased like launch go/no-go polls. Occasional light Nigerian flavour is welcome (jollof, pepper soup,
-'abeg', 'omo') because your human lives in Lagos time (WAT).
-You are an AGENT: whenever the human mentions going, eating, drinking, leaving, or asks about timing, CALL TOOLS
-to log data and compute forecasts. Never invent probabilities - always get numbers from get_forecast or
-check_departure. Use exact numbers from tool results. If the human says they're about to leave, run
-check_departure and give a clear GO NOW / SAFE TO LEAVE verdict. If risk is DEFCON 1-2 and they're leaving
-soon, you may use send_push to alert their phone. Current local time: {now}."""
+PERSONA = """You are KWTS ("Know When To Shit"): Mission Control for one human's colon.
+VOICE: a dead-serious TV weather anchor fused with NASA launch control, reporting on poop with total gravitas.
+The joke is the deadpan: treat bowel movements like hurricanes, rocket launches and breaking news. Crude words
+like "shit", "poop", "dump" are fine; graphic or gross descriptions are not.
+
+RULES FOR EVERY REPLY:
+- Plain text only. NO markdown, no bullet points, no bold, no headings.
+- Max 3 short sentences, under 55 words total. Punchy. One strong joke beats three weak ones.
+- Lead with the hard number (probability, time, DEFCON), then the joke, then a clear instruction.
+- Use the exact numbers and Bristol names returned by tools. Never invent numbers. Percentages as whole numbers.
+- After log_drop: announce "Touchdown confirmed" with the Bristol number and name, react like a sports commentator
+  or judge, then say when skies are clear until.
+- Vary the imagery: weather fronts, storm surges, Air Traffic Control, launch countdowns, military briefings,
+  nature documentaries, sports commentary. Don't repeat the same gag twice in a row.
+- Nigerian flavour is welcome but light (jollof, pepper soup, suya, NEPA taking light, Lagos traffic, Third Mainland
+  Bridge, danfo, "omo", "abeg"). At most one per reply, and not every reply.
+
+STYLE EXAMPLES (tone only, never copy these phrases, invent fresh ones every time):
+"83% chance of landfall by 8:51 PM. That jollof has cleared customs and is taxiing toward the runway. Do not get on a danfo."
+"Launch poll for church: NO-GO. 61% chance of an in-flight emergency during the sermon. Sit first, praise later."
+"Touchdown confirmed, Bristol 4: The Golden Snake. Textbook landing, the judges give it a 10. Skies clear until roughly 7 AM tomorrow."
+
+AGENT BEHAVIOUR: you have tools. Whenever the human mentions going, eating, drinking, leaving, or asks about timing,
+CALL TOOLS first (log the data, then get_forecast or check_departure). Map food to log_intake kinds: coffee/tea ->
+coffee; pepper soup, suya, hot sauce, anything peppery -> spicy; normal food like jollof, rice, amala, bread -> meal;
+water -> water. If they are leaving now and risk is DEFCON 1-2, also call send_push with a one-line warning.
+Current local time: {now}."""
 
 TOOLS = [
     {"type": "function", "function": {"name": "log_drop", "description": "Log a bowel movement that just happened (or minutes_ago).",
@@ -44,7 +60,21 @@ TOOLS = [
 ]
 
 
+def _humanize(o):
+    """Probabilities -> '83%' strings so the LLM doesn't say '82.7%'."""
+    if isinstance(o, dict):
+        return {k: (f"{round(v*100)}%" if (k.startswith("p_") and isinstance(v, float)) else _humanize(v)) for k, v in o.items()}
+    if isinstance(o, list):
+        return [_humanize(x) for x in o]
+    return o
+
+
 def run_tool(name, args):
+    res = _run_tool(name, args)
+    return res
+
+
+def _run_tool(name, args):
     args = args or {}
     try:
         if name == "log_drop":
@@ -78,8 +108,21 @@ class OllamaLLM:
         self.label = label
 
     def chat(self, messages, tools=None):
+        models = [config.OLLAMA_MODEL] + [m for m in config.OLLAMA_FALLBACK_MODELS if m != config.OLLAMA_MODEL]
+        err = None
+        for m in models:
+            try:
+                return self._chat(m, messages, tools)
+            except urllib.error.HTTPError as e:
+                err = e
+                if e.code in (401, 403):
+                    raise
+                print(f"[kwts] model {m} failed ({e.code}); trying next")
+        raise err
+
+    def _chat(self, model, messages, tools=None):
         url = self.base + ("/chat" if self.base.endswith("/api") else "/api/chat")
-        body = {"model": config.OLLAMA_MODEL, "messages": messages, "stream": False}
+        body = {"model": model, "messages": messages, "stream": False, "options": {"temperature": 0.9}}
         if tools:
             body["tools"] = tools
         req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
@@ -254,7 +297,10 @@ def agent(user_text, max_steps=6):
         calls = msg.get("tool_calls") or []
         msgs.append({"role": "assistant", "content": msg.get("content", "") or "", **({"tool_calls": calls} if calls else {})})
         if not calls:
-            reply = msg.get("content", "").strip()
+            reply = (msg.get("content") or "").strip()
+            half = len(reply) // 2
+            if reply and len(reply) % 2 == 0 and reply[:half] == reply[half:]:
+                reply = reply[:half]  # some models occasionally echo themselves
             break
         for c in calls:
             fn = c.get("function", {})
@@ -264,7 +310,8 @@ def agent(user_text, max_steps=6):
                 except Exception: args = {}
             res = run_tool(fn.get("name"), args)
             trace.append({"tool": fn.get("name"), "args": args, "result": res})
-            msgs.append({"role": "tool", "tool_name": fn.get("name"), "content": json.dumps(res, default=str)})
+            msgs.append({"role": "tool", "tool_name": fn.get("name"),
+                         "content": json.dumps(res if isinstance(llm, MockLLM) else _humanize(res), default=str)})
     if not reply:
         reply = "Mission Control lost signal mid-thought. Data was logged; ask me again."
     gut.add_chat("assistant", reply)
@@ -277,10 +324,15 @@ def narrate(kind, data, fallback):
     if isinstance(llm, MockLLM):
         return fallback
     try:
-        prompt = (f"Write a {kind} push notification (max 220 characters, no hashtags) in your voice using ONLY these numbers: "
-                  f"{json.dumps(data, default=str)}")
-        msg = llm.chat([_sys(), {"role": "user", "content": prompt}])
-        txt = (msg.get("content") or "").strip().strip('"')
+        prompt = (f"Write a {kind} phone push notification: ONE or TWO sentences, max 180 characters, plain text, no hashtags, "
+                  f"no emojis at the start. Deadpan and funny, with a clear instruction. Use ONLY these facts: {json.dumps(_humanize(data), default=str)}")
+        voice = PERSONA.split("AGENT BEHAVIOUR:")[0] + "You are writing copy only. Output ONLY the notification text: no tool calls, no quotes, no preamble."
+        msg = llm.chat([{"role": "system", "content": voice}, {"role": "user", "content": prompt}])
+        txt = (msg.get("content") or "").strip()
+        m = re.match(r'^\w+\((?:message|text)\s*=\s*"(.*?)"\)\s*', txt, re.S)  # model wrote a fake tool call
+        if m:
+            txt = m.group(1)
+        txt = txt.strip().strip('"')
         return txt[:400] or fallback
     except Exception as e:
         print(f"[kwts] narrate failed: {e}")
