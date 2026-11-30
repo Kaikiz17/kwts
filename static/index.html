@@ -326,7 +326,7 @@ function headline(f){const d=f.urgency.level,eta=f.best_guess;
 async function refresh(){
   const s=await get('/api/status'); if(s.error){toast('Open your personal link (with ?key=) to sign in');return}
   S=s;const st=s.stage,f=s.forecast;
-  if(st.stage==='new'&&!st.onboarded){show('st-new')}
+  if(st.stage==='new'&&!st.onboarded&&!localStorage.kwtsOnb){show('st-new')}
   else if(st.stage!=='ready'){show('st-learn');
     $('lcount').textContent=st.logs;$('lneed').textContent='/'+st.needed;$('arc2').style.strokeDashoffset=540.35*(1-Math.min(1,st.logs/st.needed));
     const left=st.needed-st.logs;
@@ -351,7 +351,8 @@ async function refresh(){
   const a=s.achievements;$('streak').textContent=`🔥 ${a.current_daily_streak} day streak`;
   $('badges').innerHTML=a.unlocked.map(x=>`<div class="badge" title="${x.desc}"><div class="md">${BADGE[x.id]||'🏅'}</div><b>${x.name}</b></div>`).join('')+a.locked.map(x=>`<div class="badge locked" title="${x.desc}"><div class="md">${BADGE[x.id]||'🏅'}</div><b>${x.name}</b></div>`).join('');
   $('about').textContent=s.push.ntfy_topic?`Phone alerts: install the free ntfy app and subscribe to “${s.push.ntfy_topic}”.`:'Phone alerts are not set up.';
-  if(!greeted){greeted=true;hello(st)}
+  if(!greeted){greeted=true;const sc=(s.chat||[]).map(x=>[x.role==='user'?'me':'ai',x.content]);let lc=[];try{lc=JSON.parse(localStorage.kwtsChat||'[]')}catch(e){}
+    const hist=sc.length?sc:lc;if(sc.length)localStorage.kwtsChat=JSON.stringify(sc);if(hist.length)hist.forEach(([c,t])=>bubble(c,t,true));else hello(st)}
 }
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
@@ -360,17 +361,18 @@ let obLast=null;
 document.querySelectorAll('#ob1 .big-opt, #ob-skip1').forEach(b=>b.onclick=()=>{obLast=b.dataset.v||null;$('ob1').hidden=true;$('ob2').hidden=false;$('d2').classList.add('on')});
 document.querySelectorAll('#usual button').forEach(b=>b.onclick=()=>b.classList.toggle('sel'));
 async function finishOnb(skip){const u=skip?[]:[...document.querySelectorAll('#usual .sel')].map(b=>b.dataset.v);
-  await post('/api/onboard',{last:obLast,usual_times:u});$('msgs').innerHTML='';greeted=false;await refresh();toast("You're set. KWTS is learning.")}
+  localStorage.kwtsOnb='1';await post('/api/onboard',{last:obLast,usual_times:u});$('msgs').innerHTML='';greeted=false;await refresh();toast("You're set. KWTS is learning.")}
 
 /* chat */
 function focusChat(){$('msgs').closest('.card').scrollIntoView({behavior:'smooth',block:'center'})}
-function bubble(cls,text){const m=$('msgs');let el;
+function saveChat(cls,text){try{const h=JSON.parse(localStorage.kwtsChat||'[]');h.push([cls,text]);localStorage.kwtsChat=JSON.stringify(h.slice(-40))}catch(e){}}
+function bubble(cls,text,nosave){const m=$('msgs');let el;if(!nosave)saveChat(cls,text);
   if(cls==='ai'){el=document.createElement('div');el.className='ai-row';el.innerHTML='<div class="av">💩</div><div class="bub ai"></div>';el.lastChild.textContent=text}
   else{el=document.createElement('div');el.className='bub me';el.textContent=text}
   m.appendChild(el);m.scrollTop=m.scrollHeight;return el}
 function typing(){const m=$('msgs');const ty=document.createElement('div');ty.className='ai-row';ty.innerHTML='<div class="av">💩</div><div class="bub ai typing"><i></i><i></i><i></i></div>';m.appendChild(ty);m.scrollTop=m.scrollHeight;return ty}
 const CHIP={log_drop:a=>'Logged a shit',log_intake:a=>'Logged '+(a.description||a.kind||'food'),get_forecast:()=>'Checked forecast',check_departure:a=>'Ran trip check',schedule_departure:()=>'Set a reminder',get_history:()=>'Read your history',get_achievements:()=>'Checked badges',send_push:()=>'Sent phone alert'};
-async function chat(t){bubble('me',t);const ty=typing();
+async function chat(t){localStorage.kwtsOnb='1';bubble('me',t);const ty=typing();
   let r;try{r=await post('/api/chat',{message:t})}catch(e){r={reply:'Lost connection. Try again in a sec.'}}ty.remove();
   const tools=(r.tools||[]).filter(x=>CHIP[x.tool]);if(tools.length){const c=document.createElement('div');c.className='chips';c.innerHTML=[...new Set(tools.map(x=>CHIP[x.tool](x.args||{})))].map(x=>`<span class="chip">✓ ${esc(x)}</span>`).join('');$('msgs').appendChild(c)}
   bubble('ai',r.reply||'Something went wrong. Try again.');refresh()}
@@ -391,7 +393,7 @@ async function ate(){const sel=document.querySelector('#kind .sel');const label=
 function leave(){const h=document.querySelector('#hours .sel').dataset.v;closeSheet();focusChat();chat(`I'm leaving now for ${h==8?'the whole day':h<1?'30 minutes':h+' hours'}. Should I shit first?`)}
 async function testPush(){closeSheet();const r=await post('/api/test-push');toast(r.sent&&r.sent.length?'Test notification sent':'Phone alerts are not set up')}
 async function runCheck(){closeSheet();const r=await post('/api/tick',{force:true});(r.actions||[]).forEach(a=>bubble('ai',a.message));toast((r.actions||[]).length?'Alert sent to your phone':'Nothing to report right now');refresh()}
-async function resetAll(){closeSheet();await post('/api/reset',{confirm:'RESET'});$('msgs').innerHTML='';greeted=false;$('ob1').hidden=false;$('ob2').hidden=true;$('d2').classList.remove('on');document.querySelectorAll('#usual .sel').forEach(b=>b.classList.remove('sel'));await refresh();toast('All data erased')}
+async function resetAll(){closeSheet();await post('/api/reset',{confirm:'RESET'});localStorage.removeItem('kwtsChat');localStorage.removeItem('kwtsOnb');$('msgs').innerHTML='';greeted=false;$('ob1').hidden=false;$('ob2').hidden=true;$('d2').classList.remove('on');document.querySelectorAll('#usual .sel').forEach(b=>b.classList.remove('sel'));await refresh();toast('All data erased')}
 async function install(){if(deferredInstall){closeSheet();deferredInstall.prompt();deferredInstall=null}else openSheet('install')}
 
 /* panic */
@@ -404,9 +406,9 @@ function panic(){const p=$('panicv');p.classList.add('on');p.innerHTML='<div cla
     <button class="ghost" style="max-width:440px" onclick="$('panicv').classList.remove('on')">False alarm</button>`};
   if(navigator.geolocation)navigator.geolocation.getCurrentPosition(x=>go(x.coords.latitude,x.coords.longitude),()=>go(),{timeout:6000});else go()}
 
-function hello(st){const t=st.stage==='new'&&!st.onboarded?"Hey, I'm KWTS. I predict when you'll need to take a shit. Answer two quick questions up there and we're rolling."
+function hello(st){const t=st.stage==='new'&&!st.onboarded&&!localStorage.kwtsOnb?"Hey, I'm KWTS. I predict when you'll need to take a shit. Answer two quick questions up there and we're rolling."
   :st.stage==='ready'?"Your shit forecast is live. Ask me anything, or tell me what you've eaten."
-  :"I'm still learning your shit schedule. Log every visit and everything you eat, and I'll get scary accurate.";bubble('ai',t)}
+  :"I'm still learning your shit schedule. Log every visit and everything you eat, and I'll get scary accurate.";bubble('ai',t,true)}
 refresh();setInterval(refresh,60000);
 </script>
 </body></html>

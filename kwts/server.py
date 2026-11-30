@@ -93,7 +93,7 @@ class H(BaseHTTPRequestHandler):
             return self._json({"error": "Wrong key. KWTS doesn't recognise this ass."}, 401)
         if path == "/api/status":
             return self._json({"brain": brain.brain_status(), "stage": gut.stage(), "forecast": gut.forecast(), "demo": DEMO, "achievements": gut.achievements(),
-                               "history": gut.history(3), "alerts": gut.recent_alerts(5), "last_tick": gut.kv_get("last_tick"),
+                               "history": gut.history(3), "alerts": gut.recent_alerts(5), "chat": gut.recent_chat(40), "last_tick": gut.kv_get("last_tick"),
                                "push": {"ntfy_topic": config.NTFY_TOPIC, "telegram": bool(config.TELEGRAM_BOT_TOKEN)}})
         if path == "/api/forecast":
             return self._json(gut.forecast())
@@ -106,6 +106,7 @@ class H(BaseHTTPRequestHandler):
         b = self._body()
         try:
             if path == "/api/chat":
+                gut.kv_set("onboarded", True)  # talking to it counts as started: don't show the first-run screen again
                 return self._json(brain.agent(str(b.get("message", ""))[:1000]))
             if path == "/api/drop":
                 r = gut.log_drop(b.get("bristol", 4), b.get("notes", ""), b.get("minutes_ago", 0))
